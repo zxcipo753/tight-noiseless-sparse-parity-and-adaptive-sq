@@ -1,3 +1,5 @@
+Archive: https://doi.org/10.5281/zenodo.25679758 (Concept DOI: https://doi.org/10.5281/zenodo.25679757)
+
 # Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity
 
 Qian Peng (corresponding author, z5682221@gmail.com) and Peiwei Wu  
