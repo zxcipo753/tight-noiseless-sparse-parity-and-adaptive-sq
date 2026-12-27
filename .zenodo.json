@@ -1,0 +1,35 @@
+{
+  "title": "Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-27",
+  "version": "1.0.1",
+  "language": "eng",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "<p>We establish tight logarithmic-scale time-space tradeoffs for one-pass learning of noiseless k-sparse parity over uniform binary examples, together with optimal worst-case adaptive statistical query complexity (up to absolute factors) for arbitrary known orthonormal sign families at adversarial tolerance tau in (0, 1/2), including Theta(log log N) complexity at A = tau^{-2} = N.</p><p>Release v1.0.1 adds the verified end-to-end Lean 4 companion archive sparse-parity-lean4-v101.tar.gz (69 modules, 346 theorems, 173 definitions, 31,375 declarations verified in Nanoda with zero errors and standard axioms only), covering all seven numbered statements of the paper and the fixed-positive-degree multilinear polynomial conclusions of Appendix A.</p>",
+  "keywords": [
+    "sparse parity",
+    "time-space tradeoffs",
+    "streaming learning",
+    "statistical query complexity",
+    "adaptive queries",
+    "Lean 4 formalization"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/tight-noiseless-sparse-parity-and-adaptive-sq",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}
