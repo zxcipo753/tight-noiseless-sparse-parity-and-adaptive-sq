@@ -1,0 +1,567 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.06in,top=1in,bottom=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{20,65,99}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity},pdfauthor={Qian Peng and Peiwei Wu}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\ok}{\mathrm{correct}}
+\newcommand{\linkdoi}[2]{\href{https://doi.org/#1}{#2}}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parskip}{2pt}
+\clubpenalty=9000
+\widowpenalty=9000
+\raggedbottom
+\title{\vspace{-2.1em}\LARGE\bfseries Tight time-space tradeoffs for noiseless sparse parity\\
+and adaptive statistical query complexity}
+\author{Qian Peng\thanks{Corresponding author: z5682221@gmail.com.} \and Peiwei Wu}
+\date{December 27, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+A one-pass learner sees uniform vectors in $\F_2^n$ labeled by the parity of an unknown set of $k$ coordinates. How does its memory budget affect the number of independent examples needed to recover the set? Write $\ell=\log_2\binom nk$. For $\lceil\ell\rceil\le M\le 2^{-28}n\ell$ bits we determine the logarithm of the optimal sample count up to constant factors, uniformly over $1\le k\le\lfloor n/2\rfloor$. It is of order $\log\ell+\min\{\ell,k\log(n\ell/M)\}$. In particular, at logarithmic sparsity the memory threshold for polynomially many examples is $\Theta(n\log^2 n)$ bits. We control high moments by deleting a subspace at each step. Likelihood tests on all time intervals let us bound the cost of a deletion chosen using a later state. Separately, for every known orthonormal family of $N$ binary functions, we determine the adaptive statistical query complexity of identification up to constant factors as a function of the tolerance. At tolerance $N^{-1/2}$ the answer is $\Theta(\log\log N)$.
+\end{abstract}
+
+\section{Introduction}
+Consider a parity on $k=\Theta(\log n)$ coordinates. A learner with $nk$ bits of memory can retain nearly $k$ complete labeled examples. There are $2^{\Theta(\log^2 n)}$ possible supports. Storing enough examples to distinguish all of them costs order $n\log^2 n$ bits. The earlier sparse parity bounds of Kol, Raz and Tal~\cite{KRT} and Garg, Raz and Tal~\cite{GRT} reach a memory scale of order $nk$, here only $n\log n$. Can a learner at this smaller scale compensate by reading a polynomial number of fresh examples?
+
+We show that it needs $n^{\Theta(\log\log n)}$ examples. In fact, even an arbitrarily large fixed polynomial budget still requires memory of the same order as the full buffer. The ratio between the two scales is $\Theta(\log(n/k))$, the number of bits per selected coordinate in an optimal encoding of the support.
+
+\subsection{One-pass identification}
+All logarithms are to base two unless written $\ln$. Let $\cS=\binom{[n]}k$, $N=|\cS|$ and $\ell=\log N$. Identify a support $s$ with its incidence vector in $\F_2^n$. The input at step $t$ is a fresh uniform $x_t\in\F_2^n$ together with $y_t=x_t\cdot s$ in $\F_2$. A layered branching program has a fixed start, length $T$, and width at most $W=2^M$ in every layer, including the output layer. Its state $V_t$ after $t$ examples is a function of $V_{t-1}$ and the current example. The transition may depend on $t$ and use arbitrary computation. Only the state persists. Thus time counts samples, and neither the description of the transitions nor a clock is charged to memory. Random coins may select a program independently of the data.
+
+Write $T_*(M)$ for the minimum length achieving exact identification with probability at least $2/3$ for a uniform support. We prove the lower bound for this prior and construct deterministic programs achieving the upper bound for each support.
+
+\begin{theorem}[One-pass tradeoff]\label{thm:main}
+For sufficiently large $n$, uniformly for $1\le k\le\lfloor n/2\rfloor$ and integer $\lceil\ell\rceil\le M\le 2^{-28}n\ell$,
+\begin{equation}\label{eq:main}
+ \log T_*(M)=\Theta\!\left(\log\ell+
+ \min\left\{\ell,\ k\log\frac{n\ell}{M}\right\}\right).
+\end{equation}
+The same estimate holds if success is required separately for every support.
+\end{theorem}
+
+The constants in \eqref{eq:main} are absolute. In general the upper and lower bounds on $T_*$ can differ by a fixed power. It leaves open the transition constants near full buffering and, for fixed $k$ at linear memory, the optimal power of $\log n$.
+
+\begin{corollary}\label{cor:memory}
+For $k=\Theta(\log n)$ and $M=\Theta(nk)$,
+\[
+ T_*(M)=(\log n)^{\Theta(k)}=n^{\Theta(\log\log n)}.
+\]
+At this sparsity, $T\le n^a$ for any fixed $a>0$ requires $\Omega_a(n\log^2 n)$ bits, with dependence also on the sparsity constants. Conversely, $O(n\log^2 n)$ bits suffice for $O(\log^2 n)$ examples. For $k=\omega(\log n)$ up to $n/2$, polynomial sample complexity likewise requires and permits memory of order $n\ell$.
+\end{corollary}
+
+\begin{corollary}\label{cor:small}
+Uniformly for $1\le k\le C_1\log n$ with $C_1$ fixed, we have
+\[
+\begin{aligned}
+ M=\lfloor nk/\log n\rfloor &\quad\Longrightarrow\quad T_*(M)=n^{o(k)},\\
+ M=\lfloor n^{1-\delta}\rfloor &\quad\Longrightarrow\quad
+ T_*(M)=n^{(\delta+o(1))k}\qquad(0<\delta<1\text{ fixed}).
+\end{aligned}
+\]
+\end{corollary}
+The first line rules out a universal $n^{\Omega(k)}$ lower bound even under $M=o(nk)$. It follows from the subset strategy of~\cite{KRT}. The second line also follows by combining earlier tools, as detailed below.
+
+\subsection{Identification by statistical queries}
+A second way to restrict access to examples is to give the learner only approximate expectations. Let $f_1,\ldots,f_N$ be known $\{-1,1\}$-valued functions on a known finite probability space with $\E f_i f_j=\mathbf 1_{i=j}$. The signs $(-1)^{x\cdot s}$ are one example. For target $i$, an adaptive query $\psi(x,y)\in[-1,1]$ receives any real number within $\tau$ of $\E\psi(x,f_i(x))$, including the endpoints. Computation is unrestricted. Let $Q_*(\tau)$ be the minimum worst-case query budget for success at least $2/3$ for each target against every legal oracle, allowing randomization.
+
+\begin{theorem}[Adaptive statistical queries]\label{thm:sq}
+For $N\ge2$, $0<\tau\le1/4$, $A=\tau^{-2}$ and $\log^+ x=\max(0,\log x)$,
+\begin{equation}\label{eq:sq}
+ Q_*(\tau)=\Theta\!\left(1+\frac NA+
+ \log\left(1+\frac{\log\min(A,N)}{1+\log^+(A/N)}\right)\right).
+\end{equation}
+The upper bound holds deterministically with certain identification.
+\end{theorem}
+At constant tolerance the cost is linear in $N$. At $A=N$ it is $\Theta(\log\log N)$, and at $A=N^{1+\eta}$ for any fixed $\eta>0$ it drops to $O_\eta(1)$. Section~\ref{sec:sq} also treats zero tolerance and the boundary of identifiability. The oracle model and the one-pass model have separate proofs.
+
+\subsection{Prior bounds and the role of memory}
+\paragraph{Sparse parity.}
+Raz~\cite{Raz} proved a quadratic-space or exponential-time lower bound for the uniform unrestricted parity vector. A prescribed weight changes the prior. Kol, Raz and Tal (KRT) give a quantitative curve. In the \href{https://www.ias.edu/sites/default/files/math/csdm/16-17/KolRaTa2016.pdf}{full text} of~\cite[Theorem 3]{KRT}, for length at most $m$, success at least $1/m$, final-layer leaves and $8m\le(n/(8k))^{k/30}$, the log-width is at least
+\[
+ \frac{n\log m}{16(8m)^{12/k}}-\log(4mn).
+\]
+Even without the restriction on $m$, the positive term is at most $nk/(192e\ln 2)$, by maximizing $u2^{-12u/k}$ for $u=\log m$. Garg, Raz and Tal (GRT)~\cite[Corollary 4]{GRT} give $\Omega(nk)$ memory or $2^{\Omega(k)}$ samples for $k\le n/2$, and $\Omega(nk^{0.99})$ memory or $k^{\Omega(k)}$ samples for $k\le n^{0.9}$. At logarithmic $k$, the second alternative already rules out polynomial samples at linear memory. The additional range in Theorem~\ref{thm:main} extends past order $nk$ when $\ell/k$ grows.
+
+There is a concrete obstacle to applying the rectangle criterion of~\cite[Corollary 3]{GRT} at exponents of order $n$ and $\ell$. Fix a block of $\lfloor\eta n\rfloor$ coordinates for small constant $\eta>0$. Restrict inputs to vanish on the block and supports to lie inside it. The resulting sign matrix is constant. For $k=o(n)$ the row fraction is $2^{-\lfloor\eta n\rfloor}$ and the column fraction is at least $(\eta/2)^k=2^{-o(\ell)}$, by taking the ratio of binomial coefficients. Choosing $\eta$ sufficiently small defeats any such fixed pair of exponents.
+
+\paragraph{Compression of a single example.}
+Valiant and Valiant~\cite[Corollary 1]{VV} bound success under adaptive compression of each example to $M$ bits by
+\[
+ N^{-1}+4T(M/n)^{k/2}\sqrt{k^{k+3}/(2e)^k}.
+\]
+Indeed, the entire label sequence is uniform independently of the nonempty support. Conditional on these labels the inputs have the prescribed parity law, and the next state is an allowed compression. At $M=\lfloor n^{1-\delta}\rfloor$ for $k=O(\log n)$ this gives a lower exponent $(\delta/2-o(1))k$ in base $n$. The exponent $\delta k$ to leading order follows from Brown, Bun and Smith~\cite[Theorem 4]{BBS} and Boolean hypercontractivity~\cite{OD}. Section~\ref{sec:row} gives the reduction and a direct bound with quadratic dependence on the excess success probability. Neither one-row calculation controls the regime where whole rows fit in memory.
+
+\paragraph{Adaptive search.}
+The common-answer argument for orthogonal functions goes back to the Fourier approach to statistical queries~\cite{BFJKMR}. See also Feldman~\cite{Fel} for a general characterization. The term $N\tau^2$ alone is constant at $\tau=N^{-1/2}$. A double logarithm already arises for adaptive linear measurements in stable sparse recovery. For fixed sparsity and constant relative error in Euclidean norm, Indyk, Price and Woodruff~\cite{IPW} give the upper bound and Price and Woodruff~\cite{PW} the corresponding lower bound. Here each answer has its own adversarial tolerance and all coefficient vectors must come from bounded queries. We obtain the full dependence on $\tau$ for every binary orthonormal family by controlling both the number of rounded answers and the loss incurred by clipping a signed sum.
+
+\paragraph{Proof outline.}
+After the covering construction, Sections~\ref{sec:interval} and~\ref{sec:projection} control moments of the surviving mass and bound the erased mass using a random subset of the support. Section~\ref{sec:assembly} combines these estimates with the one-row bound. Appendix~\ref{sec:poly} recovers the known fixed-degree polynomial bounds of~\cite{GRT,BOY}.
+
+\section{Covering the support space}\label{sec:cover}
+Fix the coins of the program. For each fixed input matrix, the $2^T$ possible label strings produce at most $\min(2^T,W)$ different outputs. Thus the success probability under the uniform prior is at most $\min(2^T,W)/N$, also after averaging over the coins. In particular $T\ge\ell+\log(2/3)$ is necessary.
+
+Any two distinct supports agree on a fresh example with probability $1/2$, since their difference defines a nonzero linear functional. With $\lceil\ell\rceil+2$ complete examples, a union bound over the other $N-1$ supports gives error below $1/4$ for any consistent choice. This uses $O(n\ell)$ bits. With less space we can buffer a restriction of each row and use different restrictions in successive blocks.
+
+\begin{proposition}\label{prop:cover}
+For sufficiently large $n$ and $\lceil\ell\rceil\le M\le n\ell$, a deterministic program succeeds on each support with probability at least $2/3$ and length at most
+\begin{equation}\label{eq:2}
+ C\ell^2\min\{N,(C n\ell/M)^k\}
+\end{equation}
+for an absolute constant $C$.
+\end{proposition}
+\begin{proof}
+Following KRT~\cite[Section 3]{KRT}, choose a block size $k\le b\le n$. Put $q=\binom bk$ and set
+\[
+ A=\left\lceil(1+\ln N)N/q\right\rceil,\qquad
+ r=\left\lceil\ell+\log(\ln N+2)\right\rceil+3 .
+\]
+A uniform $b$-subset contains a fixed support with probability exactly $q/N$, by double counting. For $A$ independent choices, the expected number missed is at most $N e^{-Aq/N}<1$. Fix a cover in the transition tables. Use a fresh block of $r$ rows for each member, retaining the $b$ indicated coordinates and the label. In the last transition of a block, accept any consistent support inside it if one exists. Keep the first accepted answer. A block containing the truth always has a consistent answer. By a union bound over all block-candidate pairs, the probability of any consistent false candidate is at most $Aq2^{-r}\le(\ln N+2)N2^{-r}\le1/8$, without an independence assumption between candidates. The width is at most $N+2^{r(b+1)}$ and the length is $Ar$.
+
+At the smallest widths we instead test the first $N-1$ supports in order, using $r$ fresh examples per support. Retain previously accepted answers, and for the current test only a bit recording whether all its labels have agreed. Default to the last support. In test $j\le N-1$ the width is at most $(j-1)+2\le N$. The error is at most $(N-1)2^{-r}$. This gives an upper bound even at $M=\lceil\ell\rceil$.
+
+For large $n$, $r\le\ell+\log(\ell+2)+4\le2\ell$. If $M\ge12k\ell$, take $b=\min\{n,\lfloor(M-1)/r\rfloor-1\}$. In the range $M\le n\ell$, $b\ge M/(2\ell)-1/(2\ell)-2\ge M/(6\ell)\ge k$. Both $N$ and $2^{r(b+1)}$ are at most $2^{M-1}$. The estimates
+\[
+ (n/k)^k\le N\le(en/k)^k
+\]
+follow by comparing factors $(n-i)/(k-i)\ge n/k$ and using $\ln(k!)\ge\int_1^k\ln x\,dx$. The same lower estimate for $q$ gives $N/q\le(en/b)^k$. Consequently
+$Ar=O(\ell^2N/q)$, and we may always use the sequential test instead. When $M<12k\ell$, that test alone suffices since $N\le(en/k)^k\le(12en\ell/M)^k$.
+\end{proof}
+For $k\le C_1\log n$ and $M=\lfloor nk/\log n\rfloor$ we have $n\ell/M=O(\log^2 n)$. Thus \eqref{eq:2} gives $\log T_*(M)=O(k\log\log n)=o(k\log n)$, proving the first assertion of Corollary~\ref{cor:small}.
+
+\section{Interval likelihoods and deletion of mass}\label{sec:interval}
+A learner can keep a whole row when $M\ge n+1$. A one-row information estimate then permits progress on many supports. A higher moment can capture joint progress, but dependencies between supports affect it. For example, with $k=2$, take the four edges of a four-cycle as supports. Their sum is zero over $\F_2$, while the first three are independent. For either fixed label the four answers agree with it simultaneously with probability $1/8$, twice the independent prediction. We will discard the mass on one subspace after each row, which lets the remaining moment be bounded by a sum over independent tuples.
+
+The difficulty is that the discarded space may depend on a future state. Conditioning on that state alone, or just bounding the loss separately for each possible state, could lose a factor of the width. We first stop paths for which any interval has too high a likelihood. Up to the first such stop, the law of two saved states, a single row and a current state has a bounded density. This permits charging all future targets together.
+
+For example, suppose $V_1$ records agreement with a particular parity and $V_2$ is the conjunction of this flag with a fresh fair bit. Under independent fair labels the first agreement has probability $1/2$, but conditional on $V_2=1$ it has probability one. Our moment calculation fixes a target pair of vertices as an index of a forward process. The actual path selects which process to consult only when we account for deletions.
+
+\subsection{Restarting the program on each interval}
+Fix the coins throughout the lower bound. For now allow any finite family of $N$ deterministic binary functions. Use $s$ for a concept and assume fresh independent inputs from a fixed finite law. Under the reference law $Q$, the rows $a=(x,y)$ are independent, with the same inputs as in the learning task and a fresh fair independent label. Under $P_s$, the labels are those of $s$. Write
+\[
+ D_s(a)=2\mathbf{1}_{\{y=s(x)\}},\qquad P=N^{-1}\sum_s P_s .
+\]
+When an event involves the hidden concept, $P$ denotes the joint law with the uniform prior. The one-row density $D_s$ has mean one under $Q$. Zero reference probabilities can always be omitted. All states, even unreachable ones, can be given fixed outgoing transitions.
+
+Fix $H\ge1$. For $0\le i<t\le T$ let $Q_{i,t}(u,w)$ be the transition probability of ending at $w$ at time $t$ when started at $u$ at time $i$, under fresh reference rows. Define lists $\cB_{i,t}(u,w)$ in increasing order of $t$. Write $P_s^{i,u}$ for a fresh run from $u$ at time $i$, even if $u$ is unreachable from the original start. Define
+\[
+ K^-_{i,t,s}(u,w)=P_s^{i,u}\bigl[V_t=w,\
+ s\notin\cB_{a,b}(V_a,V_b)\ \text{for all }i\le a<b<t\bigr].
+\]
+Set
+\begin{equation}\label{eq:3}
+ \cB_{i,t}(u,w)=
+ \{s: K^-_{i,t,s}(u,w)>H Q_{i,t}(u,w)\}.
+\end{equation}
+The superscript minus omits all tests ending at $t$. If we also require the tests with $i\le a<b=t$, the resulting subprobability $K^+_{i,t,s}(u,w)$ satisfies
+\begin{equation}\label{eq:4}
+ K^+_{i,t,s}(u,w)\le H Q_{i,t}(u,w).
+\end{equation}
+Indeed, for $s$ in the displayed list the contribution is zero, and otherwise \eqref{eq:3} bounds the pre-test mass. All tests are deterministic once the program has been fixed. They are devices in the proof and use no space in the given program.
+
+Let $A_r$ be the event that all tests with $0\le a<b\le r$ pass. Set $A_0$ to the sure event. For fixed $i,t$, abbreviate
+\[
+ q_{uw}=Q(V_i=u,V_t=w),\qquad b_{uw}=|\cB_{i,t}(u,w)|/N .
+\]
+Then
+\begin{equation}\label{eq:5}
+ \sum_{u,w}q_{uw} b_{uw}\le H^{-1}.
+\end{equation}
+Multiply \eqref{eq:3} by $Q(V_i=u)/N$, sum over listed concepts and endpoints, and use $\sum_w K^-_{i,t,s}(u,w)\le1$. Also $P(\ok,A_T)\le H/N$ by \eqref{eq:4} applied from the start to each leaf with its single answer.
+
+\subsection{A record containing a single row}\label{sec:record}
+Fix $i<t$ and $1\le j\le t$. At time $r\le t$ use the record $Z_r$ consisting of $V_r$ and, when already observed, $V_i,V_{j-1}$ and the entire $j$-th row $a_j$. A missing item is a fixed dummy. Write $q_r(z)=Q(Z_r=z)$ and
+\[
+ p_{r,s}(z)=P_s(Z_r=z,A_{\min(r,t-1)}).
+\]
+We claim
+\begin{equation}\label{eq:6}
+ p_{r,s}(z)\le 2H^3 q_r(z)\quad(r<t),\qquad
+ p_{t,s}(z)\le4H^3 q_t(z).
+\end{equation}
+For $r<t$, split the path at the recorded state times in chronological order. A recorded row follows its recorded starting state $V_{j-1}$, so it determines $V_j$ and costs at most a factor 2. The other rows form at most three consecutive pieces with specified endpoints. For example, if $i<j-1$ and $r\ge j$, these are $0$ to $i$, $i$ to $j-1$, and $j$ to $r$. If $j\le i\le r$, they are $0$ to $j-1$, $j$ to $i$, and $i$ to $r$. Empty pieces cost one. Before either item is recorded there are fewer pieces.
+
+Drop every test crossing pieces and keep the internal tests of each piece. Fresh rows are independent under $P_s$ with $s$ fixed. Thus the enlarged mass factors into the clipped transition masses of the pieces and the one-row factor, whereas the corresponding uncut reference factors give exactly $q_r(z)$. Apply \eqref{eq:4}.
+
+For $r=t$, propagate the time-$(t-1)$ bound through one raw row, paying at most 2, then sum over preimages of $Z_t$. This covers $j=t$ too. In particular, no claim of independence after conditioning on survival is needed.
+
+\subsection{A moment bound after deletion}
+Let $p\ge2$ be an integer. Suppose there is a finite collection $\cD$ of sets of concepts, a set $\cI$ of ordered $p$-tuples and $G\ge1$ with the following properties for every nonnegative vector $b$:
+\begin{equation}\label{eq:7}
+ \left(\min_{U\in\cD}\sum_{s\notin U} b_s\right)^p
+ \le\sum_{(s_1,\ldots,s_p)\in\cI}\prod_{\nu=1}^p b_{s_\nu},
+ \qquad
+ \E_Q\prod_{\nu=1}^p D_{s_\nu}(a)\le G\quad\text{on }\cI .
+\end{equation}
+One sufficient condition for the first inequality is the following. From each admissible prefix of length less than $p$, the allowed next elements include the complement of some member of $\cD$. At each extension the total available weight is then at least the minimum on the left. Iterating the bound on the weighted prefix tree proves \eqref{eq:7}.
+
+\begin{lemma}[Interval bound]\label{lem:interval}
+Suppose \eqref{eq:7} holds. For every $i<t$ and $1\le j\le t$, assume that every deterministic choice $U(Z_t)\in\cD$ for the record of Section~\ref{sec:record} satisfies
+\begin{equation}\label{eq:8}
+ P(A_{t-1},\ s\in U(Z_t))\le \rho_t .
+\end{equation}
+Then
+\begin{equation}\label{eq:9}
+ \boxed{\displaystyle
+ P(\ok)\le H/N+
+ \sum_{t=1}^T t\left[G^{t/p}W^{2/p}H^{-1+1/p}+t\rho_t\right].}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+\emph{Surviving mass for a fixed target.}
+Fix $i,t$ and a particular target pair $(u,w)$. In an auxiliary process take mass $1/N$ on each $s\in\cB_{i,t}(u,w)$ and zero elsewhere. Track the current state with a copy of $V_i$ saved once that layer is reached. Denote this smaller record by $Y_r$. Use the raw law $Q$ for its reference mass $q(y)$, with the time index understood. At $y$, let $f_s(y)$ be the surviving auxiliary mass on $s,y$ divided by $q(y)$. Initially $\sum_s f_s=b_{uw}$. The auxiliary process runs from the original start under $P_s$ for each $s$, with just the deletions below. The interval tests enter only through the choice of its initial list. In particular we never condition these runs on reaching $(u,w)$.
+
+For row $a$, put $b_s=f_s(y)D_s(a)$. Choose a minimizing $U$ in \eqref{eq:7}, with a fixed deterministic tie rule, and erase all $s\in U$. By \eqref{eq:7} the expected $p$-th power of the remaining sum, over the fresh reference row, is at most $G(\sum_s f_s(y))^p$. Indeed expand the tuple sum, use the second part of \eqref{eq:7}, then allow all tuples. In particular the choice of $U$ has disappeared before the expectation is taken.
+
+On merging at a new record the new density is the average of the unmerged densities with weights $q(y)Q(a)$ divided by the new reference mass. Convexity of $x^p$ shows that the integrated moment cannot increase in this merge. Thus at time $t$,
+\[
+ \sum_y q(y)\Big(\sum_s f_s(y)\Big)^p\le G^t b_{uw}^p .
+\]
+The record $(V_t,V_i)=(w,u)$ has reference mass $q_{uw}$. The auxiliary mass at the specified target is at most $G^{t/p}q_{uw}^{1-1/p} b_{uw}$. Summing over targets and using H\"older, \eqref{eq:5} and $\sum_{u,w} b_{uw}\le W^2$ gives
+\[
+ G^{t/p}\sum q_{uw}^{1-1/p}b_{uw}
+ \le G^{t/p}(\sum q_{uw} b_{uw})^{1-1/p}(\sum b_{uw})^{1/p}
+ \le G^{t/p} H^{-1+1/p} W^{2/p}.
+\]
+
+\emph{Erased mass at the realized target.}
+Consider a real path that passes all tests before $t$ and belongs to the list for its actual pair. It either survives the corresponding auxiliary process or it is deleted there at some step $j$. For fixed $i,t,j$, the deleted set for the actual pair is \emph{one deterministic function of $Z_t$}. The target pair is read from $V_i,V_t$, the prior auxiliary record is read from $V_{j-1}$ and $V_i$ if already saved, and the row is $a_j$. All densities in the minimization are predetermined by these indices and the program. No hidden concept is needed to choose the set. Dropping the requirements that the path be listed and survive earlier deletions only increases its contribution. For the realized target the cost at step $j$ is therefore at most $\rho_t$ by \eqref{eq:8}, summed over all endpoints. Summing over $j$ gives at most $t\rho_t$ for this $i,t$.
+
+There are $t$ possible starts of the first failed test ending at time $t$. A union bound over these and over $t$, followed by the success bound on $A_T$, proves \eqref{eq:9}.
+\end{proof}
+
+\section{Random subsets and sparse vectors in a subspace}\label{sec:projection}
+For parity let $\cD$ consist of the intersections of $\cS$ with binary linear subspaces of dimension at most $p-1$. Use $2\le p\le n$. Let $\cI$ consist of linearly independent tuples of incidence vectors. The forbidden next elements lie in the span of the prefix. For each independent tuple, the map $x\mapsto(x\cdot s_1,\ldots,x\cdot s_p)$ has rank $p$, so given either value of the reference label, all $p$ tests agree with it with probability $2^{-p}$. Hence \eqref{eq:7} holds with $G=1$.
+
+The number of sparse supports in a subspace, by itself, gives a poor estimate after multiplication by $H^3$. To handle this factor, expose a small random part of the support. Fix $1\le h\le k$ and write
+\[
+ B=\binom nh,\qquad L=\binom kh,\qquad J=\sum_{d=0}^{h-1}\binom{p-1}{d}.
+\]
+\paragraph{The law of a random subset.} Choose $R$ uniformly from the $L$ subsets of size $h$ of the true support. Choose it independently of the path conditional on the support. Its marginal is uniform since $NL=B\binom{n-h}{k-h}$. For the records in \eqref{eq:6}, define
+\[
+ d_r(R,z)=\frac1{NL}\sum_{s\supseteq R}p_{r,s}(z),\qquad
+ e_r=\sum_{R,z}(d_r(R,z)-q_r(z)/B)_+ .
+\]
+Here $d_r$ is the joint subprobability of $(R,Z_r)$ after the required tests. For any event on this pair, its mass exceeds the product reference probability by at most $e_r$. This comparison keeps the missing mass out of the estimate. We have $e_0=0$ and
+\begin{equation}\label{eq:10}
+ e_r\le \frac r2\sqrt{\frac{2H^3 B}{NL}} .
+\end{equation}
+To prove the estimate, expose row $a=(x,y)$ before testing or merging at step $r$. After dividing by its reference probability, the new discrepancy at $(R,z,a)$ is $d_{r-1}(R,z)-q_{r-1}(z)/B$ plus
+\[
+ \frac1{NL}\sum_{s\supseteq R}p_{r-1,s}(z)\,(-1)^{y+x\cdot s}.
+\]
+The signs have mean zero and are pairwise orthogonal for distinct supports. The expected positive part of the increment is at most half its root mean square. This follows from zero mean and Cauchy--Schwarz. Taking a positive part after adding the old discrepancy costs at most the sum of the two positive parts. Even tests using history absent from $Z_{r-1}$ can only remove mass. Merging cannot increase the sum of positive parts. Consequently
+\[
+ e_r-e_{r-1}\le \frac{1}{2NL}
+ \sum_{R,z}\sqrt{\sum_{s\supseteq R}p_{r-1,s}(z)^2}.
+\]
+Apply weighted Cauchy--Schwarz to the sum on the right to get
+\[
+ \sum_{R,z}\sqrt{\sum_{s\supseteq R}p_{r-1,s}(z)^2}
+ \le\sqrt{ B\sum_{R,z}\sum_{s\supseteq R}
+              p_{r-1,s}(z)^2/q_{r-1}(z)}
+ \le\sqrt{B\cdot 2H^3 LN}.
+\]
+The weights $q_{r-1}(z)$ sum to $B$ over pairs $(R,z)$. The second uses \eqref{eq:6}, counts $L$ subsets per support, and uses $\sum_z p_{r-1,s}(z)\le1$. This proves \eqref{eq:10} by induction, including the last unclipped step.
+
+\paragraph{Projection onto pivot coordinates.} For each deleted set in \eqref{eq:8}, fix a representing subspace $U(z)$ deterministically. A basis matrix of rank $d\le p-1$ has $d$ independent columns. Projection to their positions $I(z)$ is injective on the subspace. Fix such positions deterministically. Among vectors in $U(z)$, at most $J$ can have fewer than $h$ ones in $I(z)$. Their joint probability on $A_{t-1}$, summed over all records, is at most $4H^3J/N$ by \eqref{eq:6}. Otherwise at least one of the $L$ choices of $R$ lies in $I(z)$. Consequently \eqref{eq:8} holds with
+\begin{equation}\label{eq:11}
+ \boxed{\displaystyle
+ \rho_t=L\frac{\binom{p-1}h}{B}
+     +\frac t2\sqrt{\frac{2H^3 L B}{N}}+\frac{4H^3 J}{N}.}
+\end{equation}
+In fact the probability of the second case is at most $L P(A_{t-1},R\subseteq I(Z_t))$, which is bounded by $L(\binom{p-1}h/B+e_t)$. Indeed, conditional on the path and a support in this case, the chance of $R\subseteq I(Z_t)$ is at least $1/L$. Under the product reference law it is at most $\binom{p-1}h/B$ for every record. Equations \eqref{eq:9} and \eqref{eq:11} are the finite sparse lower bound.
+
+\section{A single transition at small memory}\label{sec:row}
+For a singleton support the only nonempty subset is the entire support. We use a different argument for this case, which also yields the leading exponent in Corollary~\ref{cor:small}.
+
+\begin{proposition}[One-row estimate]\label{prop:row}
+For any integer $r\ge1$, the average success probability satisfies
+\begin{equation}\label{eq:12}
+ P(\ok)\le\frac1N+
+ \sqrt{\frac{2T(2r-1)^k\,2^{M/r}}{N}}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+We work with the unmodified state laws $P_s$ and $Q$. The Boolean hypercontractive inequality~\cite[Chapter 9]{OD} implies that a multilinear polynomial $g$ of degree at most $k$ in independent uniform signs satisfies
+\[
+ \|g\|_{2r}\le(2r-1)^{k/2}\|g\|_2.
+\]
+For a proof write $g=a+\sigma b$ with the last sign separated. The coefficient inequality
+$\binom{2r}{2j}\le\binom rj(2r-1)^j$ follows by taking the product of the ratios $(2r-2i+1)/(2i-1)$ for $1\le i\le j$. Expand the even power and use H\"older on the mixed moments. This gives
+$\|g\|_{2r}^2\le\|a\|_{2r}^2+(2r-1)\|b\|_{2r}^2$.
+Induction on the number of variables, using degrees $k,k-1$, proves the claim since $\|g\|_2^2=\|a\|_2^2+\|b\|_2^2$. Constants give the base cases.
+
+From a given state, a transition partitions the reference rows into cells $C$ of positive probabilities $q_C$. Write $\beta_s(C)=\E_Q[(-1)^{y+x\cdot s}\mid C]$. For any real unit vector $a=(a_s)$, the polynomial $\sum_s a_s(-1)^{x\cdot s}$ has norm one in $L_2$. Multiplication by the label sign preserves its absolute value. H\"older against the indicator of $C$, followed by the last estimate, bounds
+\[
+ \left|\sum_s a_s\beta_s(C)\right|
+ \le (2r-1)^{k/2}q_C^{-1/(2r)} .
+\]
+Maximize over $a$, square and average. Since there are at most $W$ cells, concavity gives
+\begin{equation}\label{eq:13}
+ \sum_C q_C\sum_s\beta_s(C)^2\le (2r-1)^k W^{1/r}.
+\end{equation}
+Here $\sum_C q_C^{1-1/r}\le W^{1/r}$, with the left side counting the nonempty cells at $r=1$.
+
+For fixed $s$, let $f=f_{t,s}(v)=P_s(V_t=v)/Q(V_t=v)$ at the current state $v$, and put $\phi(f)=(f-1)^2/(1+f)$. On the unmerged cell the new likelihood is $f(1+\beta_s)$. For $f\ge0,\ -1\le b\le1$, direct subtraction gives
+\[
+ \phi(f(1+b))-\phi(f)-\phi'(f)fb
+ =\frac{4f^2b^2}{(1+f)^2(1+f(1+b))}\le4b^2 .
+\]
+The linear term has conditional mean zero given the preceding state. The new likelihood at a merged state is the reference-weighted mean of the incoming likelihoods. Convexity ($\phi''(f)=8/(1+f)^3$) handles the merge. Summing \eqref{eq:13} over time gives
+$\sum_s \E_Q\phi(f_{T,s})\le4T(2r-1)^k W^{1/r}$.
+By Cauchy--Schwarz the squared total variation for each $s$ is at most $\E_Q\phi(f_{T,s})/2$, since $\E_Q(f_{T,s}+1)=2$. The average success under the reference process with an independent uniform support is at most $1/N$. Add the mean total variation and use Cauchy--Schwarz again to get \eqref{eq:12}.
+\end{proof}
+Taking $r=\max(1,\lceil M\ln 2/k\rceil)$ and $N\ge3$, success $2/3$ implies
+\begin{equation}\label{eq:14}
+ T\ge\frac{N}{18[2e(1+M\ln 2/k)]^k}
+ \ge \frac1{18}\left(\frac{n}{2e(k+M\ln 2)}\right)^k .
+\end{equation}
+Indeed $2^{M/r}\le e^k$ and $2r-1\le 2(1+M\ln 2/k)$.
+
+\paragraph{A deduction from the one-bit stream bound.}
+For clarity, the exponent at constant success also follows from~\cite[Definition 3 and Theorem 4]{BBS} together with \eqref{eq:13}. Fix a deterministic program with average success at least $2/3$, obtained by fixing its coins. For each $s$ separately, take an input stream $B_t$ of bits, draw independent uniform $x_t$, and give the program $(x_t,x_t\cdot s+B_t)$, with addition modulo two. Declare the stream constant exactly when the program outputs $s$. Under fair independent bits the program has law $Q$. For a repeated uniform bit, the all-zero case alone contributes half the success probability under $P_s$. Thus, writing $\widehat s$ for the output, set
+\[
+ d_s=\left(\tfrac12 P_s(\widehat s=s)-Q(\widehat s=s)\right)_+,
+ \qquad N^{-1}\sum_s d_s\ge 1/3-1/N.
+\]
+When $d_s>0$ it lower bounds the distinguishing advantage. Brown, Bun and Smith give $d_s^4/40\le\sum_t I(V_t;B_t\mid V_{t-1})$ under the fair stream. The inequality is trivial for $d_s=0$. Conditional on the preceding state and its successor cell $C$, the sign mean of $B_t$ is $\beta_s(C)$. The divergence in bits from a fair coin is at most $\beta_s(C)^2/\ln 2$, by $\ln u\le u-1$. All programs use the same state and cell law under $Q$. Averaging, applying Jensen's inequality and using \eqref{eq:13} gives, for $N\ge4$,
+\[
+ \frac{(1/3-1/N)^4}{40}
+ \le \frac{T(2r-1)^k2^{M/r}}{N\ln 2}.
+\]
+The same choice of $r$ recovers the order of \eqref{eq:14} up to an absolute multiplier. This deduction explains why the small-memory exponent follows from earlier results.
+
+\section{Proof of the one-pass tradeoff}\label{sec:assembly}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For $2\le k\le n/2$ use
+\[
+ h=\max\{1,\lfloor k/16\rfloor\},\qquad
+ H=N^{1/32},\qquad p=\left\lceil4+128M/\ell\right\rceil .
+\]
+Suppose for now that $96p\le n$. We have $h\ge k/32$, $J\le hB\le LB$ (by binomial monotonicity and $L\ge h$) and $LB\le N^{3/4}$ uniformly for sufficiently large $n$. For $2\le k<16$ the last assertion follows from $LB=kn$ and $N\ge(n/k)^k$. For $k\ge16$, the function $(e^2kn/x^2)^x$ increases up to $x=\sqrt{kn}$ by differentiation. Hence
+\[
+ LB\le(e^2kn/h^2)^h\le(256e^2 n/k)^{k/16}
+ \le(n/k)^{3k/4}\le N^{3/4},
+\]
+since $256e^2<2^{11}$ and $n/k\ge2$. For the first term of \eqref{eq:11},
+\[
+ L\binom{p-1}h/B\le(ekp/(hn))^h\le(96p/n)^h ,
+\]
+using the exact product of falling factorials when $p-1\ge h$, and zero otherwise. Also
+$2M/p\le\ell/64$ and $1-1/p\ge3/4$, so the moment term in \eqref{eq:9} is at most $N^{-1/128}$. Substituting gives, for $T\ge1$,
+\begin{equation}\label{eq:15}
+ P(\ok)\le N^{-31/32}+T^2N^{-1/128}
+           +T^3(96p/n)^h+5T^4N^{-5/64}.
+\end{equation}
+In the last term the square root in \eqref{eq:11} contributes at most $t N^{-5/64}$, and the small-pivot case at most $4 N^{-5/32}$.
+
+Put $C_*=16384$, $c_0=C_*^{-2}$, and $F=n\ell/M$. When $M\ge\lceil\ell\rceil$ we have $p\le 133M/\ell$, hence $96p/n\le12768/F<C_*/F$. Thus $M\le c_0 n\ell$ ensures $96p\le n$. Put
+\[
+ X=\min\{N,(F/C_*)^k\}.
+\]
+If $T\le X^{1/512}/4$, the second term of \eqref{eq:15} is at most $N^{-1/256}/16$, and the third is at most
+$(F/C_*)^{-13k/512}/64$. The last term is at most $5N^{-9/128}/256$. The bound is below $2/3$ for large $n$. As $\log(F/C_*)\ge(\log F)/2$, this implies
+\[
+ \log T_*\ge \frac1{1024}\min\{\ell,k\log F\}-2 .
+\]
+Together with $T_*\ge\ell+\log(2/3)$ and \eqref{eq:2} this proves \eqref{eq:main} for $k\ge2$. Indeed, averaging the two lower bounds on $\log T_*$ absorbs the additive constants into $\log\ell$. For the upper bound, $\log(CF)=O(\log F)$ in this range.
+
+For $k=1$, \eqref{eq:14} gives $\log T_*\ge\log(n/M)-O(1)$. The right side of \eqref{eq:main} has order at most $2\log\ell+\max(0,\log(n/M))$. Counting therefore supplies the remaining term even when $M\ge n$. The upper estimate still follows from \eqref{eq:2}.
+
+\end{proof}
+
+\begin{proof}[Proof of Corollaries~\ref{cor:memory} and~\ref{cor:small}]
+For $1\le k\le C_1\log n$ and fixed $0<\delta<1$, the lower bound on $\log T_*$ from \eqref{eq:14} at $M=\lfloor n^{1-\delta}\rfloor$ is $\delta k\log n-O(k)$. Equation \eqref{eq:2} bounds it above by $\delta k\log n+O(k\log\log n)$, proving the leading-exponent statement in Corollary~\ref{cor:small}.
+
+ When $k=\Theta(\log n)$, $\ell=\Theta(\log^2 n)$. At $M=\Theta(nk)$ we have $F=\Theta(\log n)$, proving the asserted sample count. If $T\le n^A$ for fixed $A$, \eqref{eq:main} forces $\log F=O_A(1)$ in the stated range (with constants depending also on the bounds implicit in $k=\Theta(\log n)$). Below $\lceil\ell\rceil$, monotonicity allows increasing memory to that endpoint to get the same impossibility. Above the range, $M>c_0n\ell$ already implies the desired order. Full buffering gives sufficiency.
+
+More generally, any $k=\omega(\log n)$ needs $\Omega(n\ell)$ bits at polynomial sample size, because both terms inside the minimum in \eqref{eq:main} then dominate $\log n$ for $M\le c_0 n\ell$. The full buffer again attains this order.
+
+\end{proof}
+
+\section{Adaptive statistical queries}\label{sec:sq}
+We prove Theorem~\ref{thm:sq}. In this section $N$ denotes the number of functions. Put $u_0=\log\min(A,N)$ and $v_0=\log^+(A/N)$, so $\log A=u_0+v_0$.
+
+\subsection{A rounding oracle and two paths in the query tree}
+Write $\psi(x,y)=a(x)+y g(x)$, where $|g|\le1$. Explicitly, $a$ and $g$ are the half-sum and half-difference of the two label sections. The answers before tolerance are a common number $\E a$ plus $b_i=\langle g,f_i\rangle$. We have $\sum b_i^2\le1$ by expanding the squared norm of $g-\sum b_i f_i$. Fix the legal oracle rounding each $b_i$ to the nearest multiple of $2\tau$, with ties toward zero, and adding the common number. If answer range is constrained, clip to $[-1,1]$ at the end. Averaging over a uniform target, a randomized algorithm has a fixing of coins that succeeds for at least $\lceil 2N/3\rceil$ targets against this oracle. Restrict to that successful set.
+
+Each surviving target produces the entire transcript under its fixed oracle, so a successful leaf has at most one survivor. In particular at least one query is needed. Following the common answer discards at most $A$ candidates per query, since only $|b_i|>\tau$ need be discarded. As long as more than $A$ remain, this response keeps a nonempty set. This gives $\Omega(N/A)$ queries, using the one-query minimum if $N=O(A)$.
+
+For a second path, restrict initially to $m_0=\min(\lfloor A\rfloor,\lceil2N/3\rceil)$ successful targets. At a node with $m\le A$ candidates, at least half have $|b_i|\le\sqrt{2/m}$. These fall into at most $2+\sqrt{2A/m}\le4\sqrt{A/m}$ rounding buckets. Follow a largest bucket, keeping at least $m^{3/2}/(8\sqrt A)$ candidates. Writing $z=\log(A/m)$, the next value satisfies $z'\le(3/2)z+3$. Thus $z+6$ grows by a factor of at most $3/2$ per query and reaches $\log A+6$ at the leaf. After $q$ queries
+\[
+ 6+\log A\le(3/2)^q(6+\log(A/m_0)).
+\]
+
+Since $m_0\ge\min(A,N)/2$, we obtain
+\[
+ (3/2)^q\ge \frac{6+u_0+v_0}{7+v_0}
+ \ge \frac17\left(1+\frac{u_0}{1+v_0}\right).
+\]
+Taking logarithms and using $q\ge1$ yields the third term of \eqref{eq:sq} up to an absolute factor. The two paths may be different. The worst-case depth is at least their maximum, hence at least half their sum.
+
+\subsection{Bounded queries for large lists}
+We maintain every candidate consistent with all responses. The true index always remains. An arbitrary unit vector of desired coefficients need not come from a bounded function. We first realize coefficients of equal magnitude with balanced signs, then bound how many change substantially upon clipping.
+We stop as soon as one candidate remains. While $m>2^{-40}A$ candidates remain, let $b$ be the largest even integer at most $\min(m,A/8192)$. If $b<2$, test one candidate by taking $g=f_i$. Its coefficient is one there and zero elsewhere. Otherwise relabel and pair $b$ candidates. With independent uniform signs form
+\[
+ u=4\tau\sum_{j=1}^{b/2}\sigma_j(f_{2j}-f_{2j-1}).
+\]
+For any real $c_j$,
+\[
+ \E_\sigma\left(\sum_j\sigma_jc_j\right)^4
+ =3\left(\sum_jc_j^2\right)^2-2\sum_jc_j^4 .
+\]
+Here the sum of squared summands at each $x$ is at most $(b/2)(8\tau)^2=32b/A$. Hence $\E_\sigma\|u\|_4^4\le3(32b/A)^2$. Choose signs attaining at most this bound and let $g=\max(-1,\min(1,u))$. Since $|u-g|^2\le |u|^4$ pointwise, Bessel's inequality bounds the number of coefficients changing by more than $2\tau$ by
+\[
+ \frac{\|u-g\|_2^2}{4\tau^2}\le 768b^2/A\le 3b/32.
+\]
+Before clipping, exactly $b/2$ chosen coefficients have each sign and magnitude $4\tau$. At least $b/4$ remain at or above $2\tau$ and at least $b/4$ at or below $-2\tau$. A closed interval of length $2\tau$ cannot meet both groups. Thus one query $yg(x)$ eliminates at least $b/4$ candidates. When $m>2^{-40}A$ and $b\ge2$, we have $b\ge\min(m,A/8192)/2$, so at least $2^{-43}A$ candidates are eliminated. If $b<2$ and $m>1$ then $A<16384$ and the single test eliminates at least one. This phase costs $O(1+N/A)$ queries.
+
+\subsection{A grid of magnitudes for small lists}
+Once the list is short, one answer can distinguish many more than two groups. The spacing between successive magnitudes determines how many fit within the tolerance. Increasing this spacing also raises the clipping loss. We balance these two costs as follows.
+
+For $2\le m\le2^{-40}A$ put $v=(m/A)^{3/10}$. Choose independent signs on the $m$ surviving functions and coefficients of magnitudes $a_i=i v/(m\sqrt m)$. Their squares sum to at most $v^2$. As before, some signing has fourth moment at most $3v^4$. Clip that signed sum to obtain $g$ and ask $yg(x)$. At most $3Av^4=3m(m/A)^{1/5}$ coefficients change by more than $\tau$. For all others consistent with a given response $r$, the original magnitudes must lie within $2\tau$ of $|r|$. Their equal spacing permits at most $1+4\tau m\sqrt m/v$ such magnitudes. Therefore
+\[
+ m'\le1+7m(m/A)^{1/5}.
+\]
+
+If $m'\ge2$, then $m'\le14m(m/A)^{1/5}$. Consequently $z=\log(A/m)$ now satisfies
+\[
+ z'\ge \tfrac65 z-\log 14\ge \tfrac{11}{10}z
+ \qquad (z\ge40).
+\]
+The phase starts with $z\ge\max(40,v_0)$ and every nonterminal step ends with $z'\le u_0+v_0$. Including a final query, the cost is $O(1+\log(1+u_0/(1+v_0)))$. Both sign choices can be made by finite search using the known law. This proves Theorem~\ref{thm:sq}.
+
+\paragraph{Remaining tolerances.}
+For $1/4<\tau<1/2$, the same common-answer lower bound is $\Omega(N)$ and testing candidates individually takes at most $N-1$ queries. Thus \eqref{eq:sq} continues to hold there. For $\tau\ge1/2$, fix any two distinct targets. They disagree with probability $1/2$ by orthogonality, so any query has expectations differing by at most one. Returning their midpoint gives identical transcripts and rules out success $2/3$ on both. At $\tau=0$, a single query with $g=\sum_{i=1}^N2^{-i} f_i$ has distinct coefficients and $|g|\le1$.
+
+\section{Scope and open questions}
+For sparse parity, the unresolved range near buffering includes the question of how the optimal sample count changes as $M/(n\ell)$ approaches the constant needed for a direct buffer. Even at $M=\Theta(n)$ and fixed $k$, there is room between the counting lower bound and the covering upper bound. Repeated passes introduce a different difficulty. In the interval argument the next example is independent of the past given the support, a property that fails when the same examples are revisited.
+
+\paragraph{Finite verification.}
+The companion program checks the interval and deletion inequalities on seven small programs by enumerating suffixes and comparing first failures with direct path counts. It also checks the one-row estimate on small cells, covering calculations, selected polynomial identities, and rounding and clipping on finite Walsh systems. These are finite tests. The uniform bounds, the asymptotic estimates and the existence of suitable sign choices follow from the proofs.
+
+\appendix
+\section{An application to fixed-degree polynomials}\label{sec:poly}
+This appendix derives a known consequence of GRT~\cite[Corollary 7]{GRT} and Beame, Oveis Gharan and Yang~\cite[Theorem 6(b)]{BOY} from Lemma~\ref{lem:interval}. Both earlier results allow the degree to grow in their respective ranges. Here the degree is fixed, and constants with subscript $d$ may depend on it. The example shows when a bound on the cardinality of a deleted set suffices without the random subset argument.
+
+For a fixed positive integer $d$, let $\mathcal P_{n,d}$ be all multilinear polynomials on the binary cube of degree at most $d$, including the constant. Put $D=\sum_{i=0}^d\binom ni$, $N=2^D$. Labels are exact evaluations modulo two at fresh uniform inputs. For a uniform polynomial, success at least $2/3$ requires
+\begin{equation}\label{eq:17}
+ M=\Omega_d(nD)\qquad\text{or}\qquad T=2^{\Omega_d(n)}.
+\end{equation}
+\paragraph{Bias estimate.} Write $b(f)=\E_x(-1)^{f(x)}$. There exist constants $a_d,c_d>0$ such that, for all sufficiently large $n$,
+\begin{equation}\label{eq:18}
+ \Pr_{f\in\mathcal P_{n,d}}(|b(f)|>2^{-a_dn})\le 2^{-c_dD}.
+\end{equation}
+Coefficients are independently uniform. For affine functions only constant functions have nonzero bias. For quadratics let $B$ be the symmetric zero-diagonal matrix of the mixed coefficients. The derivative $f(x+u)+f(x)$ has linear part $Bu$. By the bijection $(x,u)\mapsto(x,x+u)$,
+\[
+ b(f)^2=\E_u b(f(\cdot+u)+f)\le\Pr_u(Bu=0)=2^{-\operatorname{rank} B}.
+\]
+Take $a_2=1/32$. The bad event forces rank below $n/16$. Every matrix of rank at most $r=\lfloor n/16\rfloor$ factors through an $r$-dimensional space by choosing a basis of its image and padding. There are at most $2^{2nr}$ such matrices, while $B$ is uniform on $2^{\binom n2}$ choices. This proves \eqref{eq:18} in degree two.
+
+For $d\ge3$, assume the claim for $d-1$. Take
+$a_d=\min(1/32,a_{d-1}/8)$, $\beta=2^{-a_dn}$, and $r=\lfloor n/4\rfloor$. If $|b(f)|>\beta$, the same identity and the upper bound 1 on each summand give a fraction at least $\beta^2/2$ of directions with derivative bias at least $\beta^2/2$. This gives more than $2^r$ directions for large $n$, hence an independent ordered $r$-tuple by choosing outside the current span.
+
+Fix such a possible tuple of directions before drawing $f$. A linear change of variables takes it to the first $r$ coordinate directions. Substitution followed by $x_i^2=x_i$ cannot increase degree and has the inverse substitution on functions. The multilinear representation is unique, since evaluation at the indicator of each subset gives the sum of coefficients indexed by its subsets, which can be inverted in increasing subset size. Thus the change preserves the uniform law.
+
+Write the coordinates as $(z,w)$ of lengths $r,m=n-r$. Condition on all coefficients whose monomials use either zero or at least two of the $z$-variables. The remaining terms are $\sum_{i=1}^r z_i g_i(w)$ with independent uniform $g_i\in\mathcal P_{m,d-1}$. On a fixed slice $z$, the derivative in the $i$-th coordinate is $g_i(w)$ plus a fixed polynomial of degree at most $d-1$. If its full bias is at least $\beta^2/2$, some slice has at least that bias. For large $n$, $\beta^2/2>2^{-a_{d-1}m}$. Writing $D'=\sum_{j=0}^{d-1}\binom mj$, the conditional probability for each direction is at most $2^r2^{-c_{d-1}D'}$ by a union bound over slices. These events for the different directions depend on separate $g_i$ after conditioning. Taking a union over at most $2^{nr}$ tuples bounds the bad probability by
+\[
+ 2^{nr+r^2-c_{d-1}rD'}=2^{-\Omega_d(n^d)} .
+\]
+Indeed $rD'=\Theta_d(n^d)$ and $d\ge3$. This proves \eqref{eq:18}.
+
+\paragraph{Applying the interval bound.} Reduce $c_d$ if needed so $0<c_d\le1$, and put $E=\{f:|b(f)|>2^{-a_dn}\}$. The zero polynomial belongs to $E$. Work in coefficient space. Declare an ordered tuple good when every nonempty subset sum is outside $E$. After a good prefix the forbidden choices are contained in $U+E=\{u+e:u\in U,e\in E\}$, with $U$ the span of the prefix. Use all such sumsets for $\dim U\le p-1$ as $\cD$. The prefix criterion gives the first part of \eqref{eq:7}. For the second, expand
+$\prod_{\nu=1}^p(1+(-1)^{y+f_\nu(x)})$. Odd subsets vanish on averaging the label and each nonempty even subset contributes at most $2^{-a_dn}$ in absolute value. Hence $G=1+2^{p-a_dn}$ suffices.
+
+For any record-dependent deleted set its size is at most $2^{p-1}|E|$. Equation \eqref{eq:6} alone gives $\rho_t=4H^3\,2^{p-1-c_dD}$ as a valid upper bound in \eqref{eq:8}. Take
+\[
+ H=2^{c_dD/16},\qquad p=\lfloor\lambda n\rfloor,\qquad
+ \lambda=\min(a_d/4,c_d/16,1/4).
+\]
+For large $n$ we have $p\ge4,\ D\ge n,\ \rho_t\le 4\cdot2^{-3c_dD/4}$.
+If $M\le c_d p D/128$, then $W^{2/p}H^{-1+1/p}\le2^{-c_dD/32}$. For $T\le2^{\gamma n}$ with $\gamma=\min(a_d/4,c_d/256)$,
+\[
+ G^{T/p}\le\exp((T/p)2^{p-a_dn})\le2
+\]
+for large $n$. Now \eqref{eq:9} gives success at most
+\[
+ 2^{-(1-c_d/16)D}+2T^2 2^{-c_dD/32}+4T^3 2^{-3c_dD/4}=o(1).
+\]
+This proves \eqref{eq:17}. Taking $d=1$ also gives the order of the dense noiseless lower bound without the optimized constant in Raz's theorem.
+
+\paragraph{Buffering.} A nonzero multilinear polynomial of degree $j$ has a monomial of size $j$. Fix the other variables arbitrarily. This monomial remains present, hence the restriction is nonzero at some assignment by uniqueness. Its relative weight is at least $2^{-j}$, including $j=0$. Two different degree-at-most-$d$ polynomials therefore disagree with probability at least $2^{-d}$. With $r=\lceil 2^d(D\ln 2+\ln 4)\rceil$ rows, the probability that any wrong polynomial agrees throughout is at most $2^D\exp(-r2^{-d})\le1/4$. Store the rows and make a final consistent choice using $O_d(nD)$ bits. Counting as in Section~\ref{sec:cover} gives $T\ge D+\log(2/3)$. For fixed $d$ the required number of examples with enough memory is consequently $\Theta_d(D)$.
+
+\section*{Acknowledgments}
+The authors gratefully acknowledge the assistance of AI tools (Antigravity and Codex) in proof exploration, mathematical verification, and manuscript preparation. All mathematical statements, proofs, and conclusions have been independently verified by the authors, who take full responsibility for the content of this work.
+
+\begin{thebibliography}{99}
+\bibitem{BOY}
+Paul Beame, Shayan Oveis Gharan, and Xin Yang.
+\href{https://proceedings.mlr.press/v75/beame18a.html}{Time-space tradeoffs for learning finite functions from random evaluations, with applications to polynomials}.
+In \emph{COLT}, PMLR 75, 843--856, 2018.
+
+\bibitem{BFJKMR}
+Avrim Blum, Merrick Furst, Jeffrey Jackson, Michael Kearns, Yishay Mansour, and Steven Rudich.
+\linkdoi{10.1145/195058.195147}{Weakly learning DNF and characterizing statistical query learning using Fourier analysis}.
+In \emph{STOC}, 253--262, 1994.
+
+\bibitem{BBS}
+Gavin Brown, Mark Bun, and Adam Smith.
+\href{https://proceedings.mlr.press/v178/brown22a.html}{Strong memory lower bounds for learning natural models}.
+In \emph{COLT}, PMLR 178, 4989--5029, 2022.
+
+\bibitem{Fel}
+Vitaly Feldman.
+\href{https://proceedings.mlr.press/v65/feldman17c.html}{A general characterization of the statistical query complexity}.
+In \emph{COLT}, PMLR 65, 785--830, 2017.
+
+\bibitem{GRT}
+Sumegha Garg, Ran Raz, and Avishay Tal.
+\linkdoi{10.1145/3188745.3188962}{Extractor-based time-space lower bounds for learning}.
+In \emph{STOC}, 990--1002, 2018. \href{https://arxiv.org/abs/1708.02639}{Full text}.
+
+\bibitem{IPW}
+Piotr Indyk, Eric Price, and David P. Woodruff.
+\linkdoi{10.1109/FOCS.2011.83}{On the power of adaptivity in sparse recovery}.
+In \emph{FOCS}, 285--294, 2011.
+
+\bibitem{KRT}
+Gillat Kol, Ran Raz, and Avishay Tal.
+\linkdoi{10.1145/3055399.3055430}{Time-space hardness of learning sparse parities}.
+In \emph{STOC}, 1067--1080, 2017.
+
+\bibitem{OD}
+Ryan O'Donnell.
+\linkdoi{10.1017/CBO9781139814782}{\emph{Analysis of Boolean Functions}}.
+Cambridge University Press, 2014.
+
+\bibitem{PW}
+Eric Price and David P. Woodruff.
+\linkdoi{10.1137/1.9781611973105.47}{Lower bounds for adaptive sparse recovery}.
+In \emph{SODA}, 652--663, 2013.
+
+\bibitem{Raz}
+Ran Raz.
+\linkdoi{10.1145/3186563}{Fast learning requires good memory: A time-space lower bound for parity learning}.
+\emph{Journal of the ACM}, 66(1), Article 3, 1--18, 2018.
+
+\bibitem{VV}
+Gregory Valiant and Paul Valiant.
+\href{https://www.cs.purdue.edu/homes/pvaliant/SIBA_security.pdf}{Secure-in-between-accesses database security}.
+Author manuscript, Corollary 1, p.~5.
+\end{thebibliography}
+\end{document}
