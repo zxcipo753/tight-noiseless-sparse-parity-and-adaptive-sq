@@ -5,24 +5,24 @@ title: "Tight time-space tradeoffs for noiseless sparse parity and adaptive stat
 authors:
   - family-names: Peng
     given-names: Qian
-    email: z5682221@gmail.com
+    email: qianpeng@student.unimelb.edu.au
     orcid: "https://orcid.org/0009-0009-2486-2485"
   - family-names: Wu
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
 repository-code: "https://github.com/zxcipo753/tight-noiseless-sparse-parity-and-adaptive-sq"
-version: "1.0.0"
+version: "1.0.1"
 preferred-citation:
   type: unpublished
   title: "Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity"
   authors:
     - family-names: Peng
       given-names: Qian
-      email: z5682221@gmail.com
+      email: qianpeng@student.unimelb.edu.au
       orcid: "https://orcid.org/0009-0009-2486-2485"
     - family-names: Wu
       given-names: Peiwei
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
   month: 12
-doi: "10.5281/zenodo.25679758"
+doi: "10.5281/zenodo.25679757"

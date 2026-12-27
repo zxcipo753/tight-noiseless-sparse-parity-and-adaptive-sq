@@ -2,7 +2,7 @@ Archive: https://doi.org/10.5281/zenodo.25679758 (Concept DOI: https://doi.org/1
 
 # Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity
 
-Qian Peng (corresponding author, z5682221@gmail.com) and Peiwei Wu  
+Qian Peng (corresponding author, qianpeng@student.unimelb.edu.au) and Peiwei Wu  
 December 27, 2026
 
 [Read the paper](main.pdf) · [LaTeX source](main.tex) · [Finite checks](verify.py) · [Citation metadata](CITATION.cff)
@@ -47,3 +47,8 @@ The source contains the bibliography. Tectonic may need its standard package bun
 | Fixed-degree polynomials | Truth tables, weights and derivatives for 35,276 polynomials, along with selected slice and tuple identities. |
 
 The script uses integer and rational arithmetic for the probability checks. It uses floating-point logarithms to select small cover lengths and then checks the resulting inequalities with integers. The proofs of the uniform bounds, limiting estimates and existence of good signings are analytic. The script does not optimize arbitrary adaptive query trees or certify general branching programs.
+
+
+## Lean 4 Formalization (v1.0.1 · L277)
+
+Release `v1.0.1` adds the verified end-to-end Lean 4 companion archive `lean4_L277_e2e_v101.tar.gz` (69 modules, 346 theorems, 173 definitions, 31,375 declarations checked in Nanoda with zero errors and standard axioms only), covering all seven numbered statements and the fixed-positive-degree conclusions of Appendix A. Verify bundle checksums offline with `sha256sum -c SHA256SUMS` and `python3 -I -B audit.py`.
