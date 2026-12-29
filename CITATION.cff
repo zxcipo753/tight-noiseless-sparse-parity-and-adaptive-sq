@@ -11,7 +11,7 @@ authors:
     given-names: Peiwei
     orcid: "https://orcid.org/0009-0008-3096-1669"
 repository-code: "https://github.com/zxcipo753/tight-noiseless-sparse-parity-and-adaptive-sq"
-version: "1.0.1"
+version: "1.0.2"
 preferred-citation:
   type: unpublished
   title: "Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity"
@@ -25,4 +25,4 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0008-3096-1669"
   year: 2026
   month: 12
-doi: "10.5281/zenodo.25679757"
+doi: "10.5281/zenodo.25746794"

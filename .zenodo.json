@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-27",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "language": "eng",
   "creators": [
     {
@@ -15,7 +15,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "<p>We establish tight logarithmic-scale time-space tradeoffs for one-pass learning of noiseless k-sparse parity over uniform binary examples, together with optimal worst-case adaptive statistical query complexity (up to absolute factors) for arbitrary known orthonormal sign families at adversarial tolerance tau in (0, 1/2), including Theta(log log N) complexity at A = tau^{-2} = N.</p><p>Release v1.0.1 adds the verified end-to-end Lean 4 companion archive sparse-parity-lean4-v101.tar.gz (69 modules, 346 theorems, 173 definitions, 31,375 declarations verified in Nanoda with zero errors and standard axioms only), covering all seven numbered statements of the paper and the fixed-positive-degree multilinear polynomial conclusions of Appendix A.</p>",
+  "description": "<p>For one-pass identification of a noiseless parity of weight k, we determine the logarithm of the sample complexity up to constant factors from the output width to a fixed fraction of the full buffer. At logarithmic sparsity, a polynomial sample budget requires and permits memory of order n times the square of log n. For a known binary orthonormal family of size N, we determine the adaptive statistical query complexity as a function of adversarial tolerance. At inverse square-root tolerance the query count has order log log N.</p><p>The Lean 4 archive proves all seven numbered results on one-pass sparse parity learning and adaptive statistical queries along with the fixed-positive-degree polynomial bounds in Appendix A, while the unnumbered Section 2 refinements, the weight-one constant estimate, and the Python checks are separate.</p>",
   "keywords": [
     "sparse parity",
     "time-space tradeoffs",

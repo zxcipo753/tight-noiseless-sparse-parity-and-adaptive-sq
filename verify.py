@@ -169,7 +169,7 @@ def level_checks():
 
 
 class TestProgram:
-    def __init__(self, n, k, length, width, seed, H):
+    def __init__(self, n, k, length, width, seed, H, transition=None):
         self.n, self.k, self.T, self.W = n, k, length, width
         self.D, self.H = 2 << n, H
         self.S = masks(n, k)
@@ -186,7 +186,10 @@ class TestProgram:
                 g = (f+1+seed%2) % self.N
                 row = []
                 for a in self.rows:
-                    if seed % 3 == 0:
+                    if transition is not None:
+                        w = transition(j, v, a, self.ok[a])
+                        assert w in self.states
+                    elif seed % 3 == 0:
                         w = (v + self.ok[a][seed % self.N]) % width
                     elif seed % 3 == 1:
                         w = (v + self.ok[a][f] + 2*self.ok[a][g] + (a >> j & 1)) % width
@@ -352,6 +355,7 @@ class TestProgram:
         pivots = {U:pivot_set(self.n,U) for U in flats}
         indep = independent_indices(self.S,p)
         lost = removed = raw_late = 0
+        self.survivors = {}
         for t in range(1, self.T+1):
             by_edge = {j:self.exact_paths(t,j) for j in range(1,t+1)}
             denom = self.N*self.D**t
@@ -377,6 +381,7 @@ class TestProgram:
                     kept += m
                     qsum += q
                     qbad += q*len(self.bad[i,t,u,w])
+                self.survivors[i,t] = F(kept,denom)
                 assert qsum == self.D**t and qbad*self.H <= denom
                 assert (F(kept,denom)**p)*self.H**(p-1) <= self.W**2
                 charge = 0
@@ -435,6 +440,28 @@ def interval_checks():
         print("interval tests", (n,k,T,W,seed,str(H),p), "flags",cnt,"first failure",loss)
         assert ch > 0 or (cnt == 0 and loss == 0)
     assert late > 0
+    # Two further tests force positive mass at the selected endpoints.
+    single = TestProgram(4,2,1,5,1,F(3,2))
+    single.verify(2)
+    assert single.survivors[0,1] == F(1,24)
+
+    def merge_step(j, v, a, ok):
+        if j == 1:
+            return (a >> 5) & 1
+        return int(all(ok[i] for i in (0,1,2,3+v)))
+
+    merged = TestProgram(5,1,2,2,0,F(3,2),merge_step)
+    merged.verify(2)
+    # The full interval lists just the three common coordinates. The last
+    # two have relative masses 1/2 and 3/4 after the first deletion. At
+    # the second row all four tests pass with reference probability 1/16.
+    assert merged.bad[0,2,0,1] == {0,1,2}
+    for v in merged.states:
+        assert merged.bad[1,2,v,1] == {0,1,2,3+v}
+    assert merged.survivors[0,2] == F(1,80)
+    assert merged.survivors[1,2] == F(1,32)
+    print("positive survivor masses:", single.survivors[0,1],
+          merged.survivors[0,2], merged.survivors[1,2])
     print('raw posterior updates and state merges:',edges,'positive row transitions')
 
 
@@ -457,6 +484,16 @@ def sparse_checks():
                         assert len(set(synd)) <= min(N, 1 << m)
                     assert count*(1<<m) == (N-1)*(1 << (m*n))
             for b in range(k,n+1):
+                # Partition into groups, assign each support to its first union.
+                step = b // k
+                groups = [set(range(i, min(i+step, n))) for i in range(0, n, step)]
+                assert k <= len(groups) <= n and len(groups)*b <= 3*n*k
+                blocks = [set.union(*choice) for choice in combinations(groups,k)]
+                assert max(map(len, blocks)) <= b
+                assigned = [next(i for i,block in enumerate(blocks) if set(u) <= block)
+                            for u in combinations(range(n),k)]
+                assert len(assigned) == N and len(blocks) == comb(len(groups), k)
+                assert 4*(N-1) < (1 << ((N-1).bit_length()+2))
                 R = masks(n,b)
                 q = comb(b,k)
                 contained = sum((U & S[0]) == S[0] for U in R)
@@ -491,6 +528,63 @@ def sparse_checks():
                         bad = sum(v for u,v in dist.items() if u)
                         assert bad*(1<<r) <= len(false)*(1 << (n*r))
                 checked += 1
+    # Width for overlapping batches, including odd M and exact powers.
+    for N in range(16,4097):
+        z = 1
+        while z*z < N:
+            z += 1
+        for M in range((N-1).bit_length(), 2*(N-1).bit_length()+2):
+            reserve = z if 2**M < N*N else 0
+            assert (2**M-N+reserve)**2 >= 2**M
+            if reserve:
+                assert max(N-reserve+j-1+2 for j in range(1,reserve)) <= N
+    # Joint survival for all pairs of wrong hypotheses. Windows of
+    # lengths 2 and 3 share two rows, with one test starting later.
+    S = masks(4,2)
+    for target in S:
+        for a,b in combinations([s for s in S if s != target],2):
+            joint = sum(not parity(y,a^target) and not parity(z,a^target)
+                        and not parity(x,b^target) and not parity(y,b^target)
+                        and not parity(z,b^target)
+                        for x,y,z in product(range(16),repeat=3))
+            assert 32*joint == 16**3
+    # Finite coding weights and the overflow budget at large widths.
+    weights = [((a+1)**2-1).bit_length() for a in range(1,80)]
+    assert all(w <= 2*a and (1<<w) >= (a+1)**2
+               for a,w in enumerate(weights,1))
+    assert sum(F(1,2**w) for w in weights) < 1
+    assert sum(F(w,2**a) for a,w in enumerate(weights,1)) < 4
+    assert sum(F(w*w,2**a) for a,w in enumerate(weights,1)) < 24
+    for M in (65536,100000,2**24,2**32):
+        u,L = M//65536,M+4
+        assert 4*u+((L+1)**2-1).bit_length() <= M//8
+        assert L*24*u*64*16 < M*M
+    # Exact small prefix counts conditional on the first k-1 true
+    # columns being zero. Zero and label masks can overlap.
+    for n,k,t in [(4,2,2),(5,3,2),(5,2,3),(6,4,2)]:
+        good = extra = 0
+        target = (1<<k)-1
+        for rows in product(range(1<<n),repeat=t):
+            if any(x & ((1<<(k-1))-1) for x in rows):
+                continue
+            good += 1
+            zero = match = (1<<n)-1
+            for x in rows:
+                zero &= ~x
+                match &= x if parity(x,target) else ~x
+            alive = zero | match
+            assert (alive & target) == target
+            extra += popcount(alive & ~target)
+        assert good*2**(t*(k-1)) == 2**(n*t)
+        assert extra*2**t <= 2*(n-k)*good
+    for n,k in [(2**22,2),(2**30,3),(2**40,5)]:
+        N = comb(n,k)
+        R = (N*N-1).bit_length()
+        for M in (n//8,n,8*n):
+            d = M//(2*R)-1
+            t = ((8*n-1)//d).bit_length()
+            assert d>=2*k and (1<<t)*d>=8*n
+            assert M//4+(d+1)*R <= 3*M//4
     for n in (2**16, 2**20, 2**30):
         for k in list(range(2,66)) + [97,127,128,192,512,1000]:
             N = comb(n,k)
@@ -641,6 +735,22 @@ def sq_checks():
             worst.append(window(val,16))
         assert fourth <= (1 << (m//2))*8*3*(32*m)**2
         assert min(worst)*4 <= 3*m
+    # Pair 1024 coordinate signs at tolerance 1/3072. After sign flips,
+    # the raw query is S/768 with S a sum of independent fair signs.
+    # By symmetry each signed coefficient equals E[S clip(S/768)]/1024.
+    m, inv = 1024, 3072
+    assert m <= inv**2 // 8192 and (m << 40) > inv**2
+    scale = inv // 4
+    changed = moment = coefficient = 0
+    for j in range(m+1):
+        s, weight = m-2*j, comb(m,j)
+        clipped = min(scale, max(-scale, s))
+        changed += weight * (s-clipped)**2
+        moment += weight * s**4
+        coefficient += weight * s * clipped
+    assert 0 < changed * scale**2 <= moment
+    assert moment == (3*m*m-2*m) * 2**m
+    assert F(2,inv) <= F(coefficient, m*scale*2**m) < F(4,inv)
     for m in (4,):
         cols = vectors(m)
         # u=(m/A)^(3/10) when tau^(-1)=sqrt(m)*2^(5b).

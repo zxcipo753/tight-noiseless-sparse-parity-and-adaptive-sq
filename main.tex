@@ -2,9 +2,7 @@
 \usepackage[margin=1.06in,top=1in,bottom=1.04in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{lmodern}
-\usepackage{xcolor}
-\definecolor{ink}{RGB}{20,65,99}
-\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true]{hyperref}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
 \hypersetup{pdftitle={Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity},pdfauthor={Qian Peng and Peiwei Wu}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -30,7 +28,12 @@ and adaptive statistical query complexity}
 \begin{document}
 \maketitle
 \begin{abstract}
-A one-pass learner sees uniform vectors in $\F_2^n$ labeled by the parity of an unknown set of $k$ coordinates. How does its memory budget affect the number of independent examples needed to recover the set? Write $\ell=\log_2\binom nk$. For $\lceil\ell\rceil\le M\le 2^{-28}n\ell$ bits we determine the logarithm of the optimal sample count up to constant factors, uniformly over $1\le k\le\lfloor n/2\rfloor$. It is of order $\log\ell+\min\{\ell,k\log(n\ell/M)\}$. In particular, at logarithmic sparsity the memory threshold for polynomially many examples is $\Theta(n\log^2 n)$ bits. We control high moments by deleting a subspace at each step. Likelihood tests on all time intervals let us bound the cost of a deletion chosen using a later state. Separately, for every known orthonormal family of $N$ binary functions, we determine the adaptive statistical query complexity of identification up to constant factors as a function of the tolerance. At tolerance $N^{-1/2}$ the answer is $\Theta(\log\log N)$.
+For one-pass identification of a noiseless $k$-sparse parity from independent uniform binary examples, the optimal sample count $T_*$ satisfies
+\[
+ \log T_*=\Theta\!\left(\log\ell+\min\{\ell,k\log(n\ell/M)\}\right),
+ \qquad \ell=\log_2\binom nk .
+\]
+For sufficiently large $n$ this holds uniformly for $1\le k\le\lfloor n/2\rfloor$ and $\lceil\ell\rceil\le M\le 2^{-28}n\ell$ bits of retained state, with unrestricted computation per example and success probability at least $2/3$. At logarithmic sparsity, the memory threshold for a polynomial sample budget is $\Theta(n\log^2 n)$ bits, a factor of order $\log n$ above the previous $nk$ scale. We control high moments by deleting a subspace after each example. Likelihood tests on all time intervals let us charge a deletion chosen using a later state. Separately, for any known family of $N$ orthonormal signs on a known finite probability space, we determine, up to constant factors, the worst-case number of adaptive bounded statistical queries for identification at every adversarial tolerance $0<\tau<1/2$. At tolerance $N^{-1/2}$ the answer is $\Theta(\log\log N)$ as $N$ grows.
 \end{abstract}
 
 \section{Introduction}
@@ -39,7 +42,7 @@ Consider a parity on $k=\Theta(\log n)$ coordinates. A learner with $nk$ bits of
 We show that it needs $n^{\Theta(\log\log n)}$ examples. In fact, even an arbitrarily large fixed polynomial budget still requires memory of the same order as the full buffer. The ratio between the two scales is $\Theta(\log(n/k))$, the number of bits per selected coordinate in an optimal encoding of the support.
 
 \subsection{One-pass identification}
-All logarithms are to base two unless written $\ln$. Let $\cS=\binom{[n]}k$, $N=|\cS|$ and $\ell=\log N$. Identify a support $s$ with its incidence vector in $\F_2^n$. The input at step $t$ is a fresh uniform $x_t\in\F_2^n$ together with $y_t=x_t\cdot s$ in $\F_2$. A layered branching program has a fixed start, length $T$, and width at most $W=2^M$ in every layer, including the output layer. Its state $V_t$ after $t$ examples is a function of $V_{t-1}$ and the current example. The transition may depend on $t$ and use arbitrary computation. Only the state persists. Thus time counts samples, and neither the description of the transitions nor a clock is charged to memory. Random coins may select a program independently of the data.
+All logarithms are to base two unless written $\ln$. For sparse parity we assume $1\le k\le\lfloor n/2\rfloor$. Let $\cS=\binom{[n]}k$, $N=|\cS|$ and $\ell=\log N$. Identify a support $s$ with its incidence vector in $\F_2^n$. The input at step $t$ is a fresh uniform $x_t\in\F_2^n$ together with $y_t=x_t\cdot s$ in $\F_2$. A layered branching program has a fixed start, length $T$, and width at most $W=2^M$ in every layer, including the output layer. Its state $V_t$ after $t$ examples is a function of $V_{t-1}$ and the current example. The transition may depend on $t$ and use arbitrary computation. Only the state persists. Thus time counts samples, and neither the description of the transitions nor a clock is charged to memory. Random coins may select a program independently of the data.
 
 Write $T_*(M)$ for the minimum length achieving exact identification with probability at least $2/3$ for a uniform support. We prove the lower bound for this prior and construct deterministic programs achieving the upper bound for each support.
 
@@ -52,7 +55,7 @@ For sufficiently large $n$, uniformly for $1\le k\le\lfloor n/2\rfloor$ and inte
 The same estimate holds if success is required separately for every support.
 \end{theorem}
 
-The constants in \eqref{eq:main} are absolute. In general the upper and lower bounds on $T_*$ can differ by a fixed power. It leaves open the transition constants near full buffering and, for fixed $k$ at linear memory, the optimal power of $\log n$.
+The constants in \eqref{eq:main} are absolute. The bounds on $T_*$ itself can differ by a fixed power. For instance, at linear memory and fixed $k\ge2$, they leave the optimal power of $\log n$ undetermined. The case $k=1$ is different, as we explain in Section~\ref{sec:scope}.
 
 \begin{corollary}\label{cor:memory}
 For $k=\Theta(\log n)$ and $M=\Theta(nk)$,
@@ -75,7 +78,7 @@ Uniformly for $1\le k\le C_1\log n$ with $C_1$ fixed, we have
 The first line rules out a universal $n^{\Omega(k)}$ lower bound even under $M=o(nk)$. It follows from the subset strategy of~\cite{KRT}. The second line also follows by combining earlier tools, as detailed below.
 
 \subsection{Identification by statistical queries}
-A second way to restrict access to examples is to give the learner only approximate expectations. Let $f_1,\ldots,f_N$ be known $\{-1,1\}$-valued functions on a known finite probability space with $\E f_i f_j=\mathbf 1_{i=j}$. The signs $(-1)^{x\cdot s}$ are one example. For target $i$, an adaptive query $\psi(x,y)\in[-1,1]$ receives any real number within $\tau$ of $\E\psi(x,f_i(x))$, including the endpoints. Computation is unrestricted. Let $Q_*(\tau)$ be the minimum worst-case query budget for success at least $2/3$ for each target against every legal oracle, allowing randomization.
+A second way to restrict access to examples is to give the learner only approximate expectations. Let $f_1,\ldots,f_N$ be known $\{-1,1\}$-valued functions on a known finite probability space with $\E f_i f_j=\mathbf 1_{i=j}$. The signs $(-1)^{x\cdot s}$ are one example. For target $i$, an adaptive query $\psi(x,y)\in[-1,1]$ receives any real number within $\tau$ of $\E\psi(x,f_i(x))$, including the endpoints. Computation is unrestricted. Let $Q_*(\tau)$ be the minimum worst-case query budget for success at least $2/3$ for each target against every legal oracle. Replies may depend on the query history. Randomized strategies must have measurable success events for each target and oracle.
 
 \begin{theorem}[Adaptive statistical queries]\label{thm:sq}
 For $N\ge2$, $0<\tau\le1/4$, $A=\tau^{-2}$ and $\log^+ x=\max(0,\log x)$,
@@ -116,7 +119,7 @@ Fix the coins of the program. For each fixed input matrix, the $2^T$ possible la
 Any two distinct supports agree on a fresh example with probability $1/2$, since their difference defines a nonzero linear functional. With $\lceil\ell\rceil+2$ complete examples, a union bound over the other $N-1$ supports gives error below $1/4$ for any consistent choice. This uses $O(n\ell)$ bits. With less space we can buffer a restriction of each row and use different restrictions in successive blocks.
 
 \begin{proposition}\label{prop:cover}
-For sufficiently large $n$ and $\lceil\ell\rceil\le M\le n\ell$, a deterministic program succeeds on each support with probability at least $2/3$ and length at most
+For sufficiently large $n$, $1\le k\le\lfloor n/2\rfloor$ and $\lceil\ell\rceil\le M\le n\ell$, a deterministic program succeeds on each support with probability at least $2/3$ and length at most
 \begin{equation}\label{eq:2}
  C\ell^2\min\{N,(C n\ell/M)^k\}
 \end{equation}
@@ -139,7 +142,41 @@ For large $n$, $r\le\ell+\log(\ell+2)+4\le2\ell$. If $M\ge12k\ell$, take $b=\min
 follow by comparing factors $(n-i)/(k-i)\ge n/k$ and using $\ln(k!)\ge\int_1^k\ln x\,dx$. The same lower estimate for $q$ gives $N/q\le(en/b)^k$. Consequently
 $Ar=O(\ell^2N/q)$, and we may always use the sequential test instead. When $M<12k\ell$, that test alone suffices since $N\le(en/k)^k\le(12en\ell/M)^k$.
 \end{proof}
+
 For $k\le C_1\log n$ and $M=\lfloor nk/\log n\rfloor$ we have $n\ell/M=O(\log^2 n)$. Thus \eqref{eq:2} gives $\log T_*(M)=O(k\log\log n)=o(k\log n)$, proving the first assertion of Corollary~\ref{cor:small}.
+
+\subsection*{Three refinements of the upper bound}
+The logarithmic tradeoff uses only Proposition~\ref{prop:cover}. For the sample count itself, we can improve both branches of \eqref{eq:2}. Under the same hypotheses a deterministic program succeeds on each support with probability at least $2/3$ using
+\[
+ T\le C\min\{\ell+N/M,\,\ell(Cn\ell/M)^k\}
+\]
+for an absolute $C$. A further improvement is possible for fixed $k$ at linear memory.
+
+\paragraph{A smaller cover.}
+For $M\ge12k\ell$, keep $b$ from the proof. Partition the coordinates into $g=\lceil n/s\rceil$ groups of size at most $s=\lfloor b/k\rfloor$. Every support meets at most $k$ groups, and $g\ge k$. Assign it to the first union of $k$ groups that contains it. Each union fits in $b$ coordinates. Since $s\ge b/(2k)$ and $g\le 3nk/b$, the number of blocks is at most $\binom gk\le(3en/b)^k$. Test each support only in its assigned block, using $r_0=\lceil\ell\rceil+2\le r$ fresh rows per block. The width bound is unchanged and the probability of any false match is at most $(N-1)2^{-r_0}<1/4$. This proves the second bound. For $M<12k\ell$ use the sequential test as before.
+
+\paragraph{Overlapping batches.}
+For the first bound we adapt the weight-one schedule of our companion paper~\cite[Section~6.3]{Multi}. The tests for different wrong supports need only be pairwise independent. Put $L=\lceil\ell\rceil+4$ and $u=\lfloor M/2^{16}\rfloor$. Reserve the last $z=\lceil\sqrt N\rceil$ supports if $M<2\ell$, and put $z=0$ otherwise. Start a new batch of $u$ unreserved supports at each row until exhausted, shortening the last batch as needed. Each support is tested for $L$ consecutive rows or until the first mismatch. Keep the first answer to pass all its tests. When the batches finish, test all but the last of the reserved supports sequentially if $z>0$, again for $L$ rows each. With or without a reserve, use the last support as default if no answer was saved.
+
+The layer specifies all possible active slots and their ages. Charge a live slot of age $a$ (tests already passed) weight $w_a=\lceil 2\log(a+1)\rceil$ for $1\le a<L$. If the total weight exceeds $M/4$, clear all active slots and continue the schedule. The number of sets of weight at most $M/4$ is at most
+\[
+ 2^{M/4}\prod_{a=1}^{L-1}(1+2^{-w_a})^u\le 2^{M/4}e^u\le 2^{M/2},
+\]
+by summing $2^{-w}$ over all subsets of total weight $w$ and all $w$ and using $\sum_{a\ge1}(a+1)^{-2}<1$. Including saved answers, $N-z+2^{M/2}\le2^M$ since $x-\sqrt x$ increases for $x\ge1$ and, when $z=0$, $N\le 2^{M/2}$. The sequential stage uses at most $N$ states.
+
+Fix the true support and imagine running every test without clearing or accepting. Two different wrong supports give distinct nonzero differences from the truth. Their inner products with each row are independent fair bits, so their survival indicators are independent even for overlapping windows. At any layer the total weight of wrong survivors has mean at most $4u$ and variance at most $24u$, since $w_a\le2a$ and the survival probability is $2^{-a}$. The true slot contributes at most $2\log(L+1)+1=o(M)$. Clearing only removes slots. By Chebyshev's inequality the probability of a clear during the true test is at most
+$L\cdot24u/(M/8)^2\le 3072/2^{16}<1/16$
+for large $n$, since $L\le2M$. False completions cost at most $(N-1)2^{-L}$. The length is $O(L+N/u+zL)=O(\ell+N/M)$, since $z>0$ only when $M<2\ell$.
+
+\paragraph{Filtering at linear memory.}
+Fix $k\ge2$ and suppose $M=\Theta(n)$. We can use $O((\log n)^k)$ rows, with constants depending on $k$ and the memory ratio. Cover the supports by a constant number of sets of at most $\min(n,\lfloor M/4\rfloor)$ coordinates, using the grouping above. Put
+\[
+ R=\lceil2\ell\rceil,\qquad d=\lfloor M/(2R)\rfloor-1,\qquad
+ t=\lceil\log(8n/d)\rceil.
+\]
+In a trial on one set, read $t$ rows. Retain coordinates whose column is either zero or the label word, using two masks. If more than $d$ remain, skip the trial's next $R$ rows. Otherwise store the union mask and buffer the retained coordinates and labels on these $R$ fresh rows. Accept a support among the retained coordinates if it fits these rows. Keep the first answer, with a fixed default if none is found. The masks use at most $M/2$ bits and the buffer at most $M/2$. Only one mask is needed during buffering, so the width, including saved answers and a skip state, is at most $2^{3M/4}+N+1\le2^M$ for large $n$.
+
+In a set covering the truth, the first $k-1$ true columns are zero on the initial rows with probability $2^{-t(k-1)}$. Then the last equals the label word. Conditional on the true columns, at most $2n2^{-t}\le d/4$ outside coordinates survive in expectation. Since $d\ge2k$ eventually, with conditional probability at least $1/2$ all true coordinates fit together with the survivors. Use $8\cdot2^{t(k-1)}$ disjoint trials per set. The probability of missing this opportunity is at most $e^{-4}$. In any trial the chance of a false match is at most $N2^{-R}$ by freshness. Since $2^t=\Theta(\log n)$, the total false-match probability is $o(1)$ and the stated length follows.
 
 \section{Interval likelihoods and deletion of mass}\label{sec:interval}
 A learner can keep a whole row when $M\ge n+1$. A one-row information estimate then permits progress on many supports. A higher moment can capture joint progress, but dependencies between supports affect it. For example, with $k=2$, take the four edges of a four-cycle as supports. Their sum is zero over $\F_2$, while the first three are independent. For either fixed label the four answers agree with it simultaneously with probability $1/8$, twice the independent prediction. We will discard the mass on one subspace after each row, which lets the remaining moment be bounded by a sum over independent tuples.
@@ -198,7 +235,7 @@ Drop every test crossing pieces and keep the internal tests of each piece. Fresh
 For $r=t$, propagate the time-$(t-1)$ bound through one raw row, paying at most 2, then sum over preimages of $Z_t$. This covers $j=t$ too. In particular, no claim of independence after conditioning on survival is needed.
 
 \subsection{A moment bound after deletion}
-Let $p\ge2$ be an integer. Suppose there is a finite collection $\cD$ of sets of concepts, a set $\cI$ of ordered $p$-tuples and $G\ge1$ with the following properties for every nonnegative vector $b$:
+Let $p\ge2$ be an integer. Suppose there is a nonempty finite collection $\cD$ of sets of concepts, a set $\cI$ of ordered $p$-tuples and $G\ge1$ with the following properties for every nonnegative vector $b$:
 \begin{equation}\label{eq:7}
  \left(\min_{U\in\cD}\sum_{s\notin U} b_s\right)^p
  \le\sum_{(s_1,\ldots,s_p)\in\cI}\prod_{\nu=1}^p b_{s_\nu},
@@ -275,7 +312,7 @@ Apply weighted Cauchy--Schwarz to the sum on the right to get
               p_{r-1,s}(z)^2/q_{r-1}(z)}
  \le\sqrt{B\cdot 2H^3 LN}.
 \]
-The weights $q_{r-1}(z)$ sum to $B$ over pairs $(R,z)$. The second uses \eqref{eq:6}, counts $L$ subsets per support, and uses $\sum_z p_{r-1,s}(z)\le1$. This proves \eqref{eq:10} by induction, including the last unclipped step.
+The weights $q_{r-1}(z)$ sum to $B$ over pairs $(R,z)$. The second inequality uses \eqref{eq:6}, counts $L$ subsets per support, and uses $\sum_z p_{r-1,s}(z)\le1$. This proves \eqref{eq:10} by induction, including the last unclipped step.
 
 \paragraph{Projection onto pivot coordinates.} For each deleted set in \eqref{eq:8}, fix a representing subspace $U(z)$ deterministically. A basis matrix of rank $d\le p-1$ has $d$ independent columns. Projection to their positions $I(z)$ is injective on the subspace. Fix such positions deterministically. Among vectors in $U(z)$, at most $J$ can have fewer than $h$ ones in $I(z)$. Their joint probability on $A_{t-1}$, summed over all records, is at most $4H^3J/N$ by \eqref{eq:6}. Otherwise at least one of the $L$ choices of $R$ lies in $I(z)$. Consequently \eqref{eq:8} holds with
 \begin{equation}\label{eq:11}
@@ -382,8 +419,9 @@ $(F/C_*)^{-13k/512}/64$. The last term is at most $5N^{-9/128}/256$. The bound i
 Together with $T_*\ge\ell+\log(2/3)$ and \eqref{eq:2} this proves \eqref{eq:main} for $k\ge2$. Indeed, averaging the two lower bounds on $\log T_*$ absorbs the additive constants into $\log\ell$. For the upper bound, $\log(CF)=O(\log F)$ in this range.
 
 For $k=1$, \eqref{eq:14} gives $\log T_*\ge\log(n/M)-O(1)$. The right side of \eqref{eq:main} has order at most $2\log\ell+\max(0,\log(n/M))$. Counting therefore supplies the remaining term even when $M\ge n$. The upper estimate still follows from \eqref{eq:2}.
-
 \end{proof}
+
+The numerical cutoff in Theorem~\ref{thm:main} is convenient for the displayed constants. For any fixed $0<c<1/12768$, the same estimate holds up to $M\le cn\ell$ with constants depending on $c$. Indeed, use $12768$ in place of $C_*$ above. Then $96p/n\le12768/F<1$ and $\log(F/12768)\ge(1-\log(12768)/\log(1/c))\log F$.
 
 \begin{proof}[Proof of Corollaries~\ref{cor:memory} and~\ref{cor:small}]
 For $1\le k\le C_1\log n$ and fixed $0<\delta<1$, the lower bound on $\log T_*$ from \eqref{eq:14} at $M=\lfloor n^{1-\delta}\rfloor$ is $\delta k\log n-O(k)$. Equation \eqref{eq:2} bounds it above by $\delta k\log n+O(k\log\log n)$, proving the leading-exponent statement in Corollary~\ref{cor:small}.
@@ -391,7 +429,6 @@ For $1\le k\le C_1\log n$ and fixed $0<\delta<1$, the lower bound on $\log T_*$ 
  When $k=\Theta(\log n)$, $\ell=\Theta(\log^2 n)$. At $M=\Theta(nk)$ we have $F=\Theta(\log n)$, proving the asserted sample count. If $T\le n^A$ for fixed $A$, \eqref{eq:main} forces $\log F=O_A(1)$ in the stated range (with constants depending also on the bounds implicit in $k=\Theta(\log n)$). Below $\lceil\ell\rceil$, monotonicity allows increasing memory to that endpoint to get the same impossibility. Above the range, $M>c_0n\ell$ already implies the desired order. Full buffering gives sufficiency.
 
 More generally, any $k=\omega(\log n)$ needs $\Omega(n\ell)$ bits at polynomial sample size, because both terms inside the minimum in \eqref{eq:main} then dominate $\log n$ for $M\le c_0 n\ell$. The full buffer again attains this order.
-
 \end{proof}
 
 \section{Adaptive statistical queries}\label{sec:sq}
@@ -449,11 +486,13 @@ The phase starts with $z\ge\max(40,v_0)$ and every nonterminal step ends with $z
 \paragraph{Remaining tolerances.}
 For $1/4<\tau<1/2$, the same common-answer lower bound is $\Omega(N)$ and testing candidates individually takes at most $N-1$ queries. Thus \eqref{eq:sq} continues to hold there. For $\tau\ge1/2$, fix any two distinct targets. They disagree with probability $1/2$ by orthogonality, so any query has expectations differing by at most one. Returning their midpoint gives identical transcripts and rules out success $2/3$ on both. At $\tau=0$, a single query with $g=\sum_{i=1}^N2^{-i} f_i$ has distinct coefficients and $|g|\le1$.
 
-\section{Scope and open questions}
-For sparse parity, the unresolved range near buffering includes the question of how the optimal sample count changes as $M/(n\ell)$ approaches the constant needed for a direct buffer. Even at $M=\Theta(n)$ and fixed $k$, there is room between the counting lower bound and the covering upper bound. Repeated passes introduce a different difficulty. In the interval argument the next example is independent of the past given the support, a property that fails when the same examples are revisited.
+\section{Scope and open questions}\label{sec:scope}
+At weight one the overlapping batches in Section~\ref{sec:cover}, counting and \eqref{eq:14} give $T_*=\Theta(\log n+n/M)$ for every $M\ge\lceil\log n\rceil$. For $M>n\ell$ one may run the same program at $\lfloor n\ell\rfloor$ bits. This agrees with the one-pass specialization of our companion result~\cite[Theorem~2, part~2]{Multi}.
+
+For fixed $k\ge2$ and linear memory, counting gives $\Omega(\log n)$ examples and filtering gives $O((\log n)^k)$. What is the correct order already for $k=2$? Another question is how $T_*$ changes as $M/(n\ell)$ approaches the constant needed for a direct buffer. Repeated passes require a separate argument, since revisiting an example destroys the conditional independence used in the interval bound.
 
 \paragraph{Finite verification.}
-The companion program checks the interval and deletion inequalities on seven small programs by enumerating suffixes and comparing first failures with direct path counts. It also checks the one-row estimate on small cells, covering calculations, selected polynomial identities, and rounding and clipping on finite Walsh systems. These are finite tests. The uniform bounds, the asymptotic estimates and the existence of suitable sign choices follow from the proofs.
+The companion program constructs interval lists by enumerating suffixes and checks first failures against direct path counts. Two examples retain positive mass after deletion, including a two-step case with a state merge. It also checks the one-row estimate on small cells, covering calculations, pairwise survival and coordinate filtering, selected polynomial identities, and rounding and clipping on finite Walsh systems. A separate binomial sum checks a paired query for which clipping strictly changes the coefficients. These are finite tests. The uniform bounds, the asymptotic estimates and the existence of suitable sign choices follow from the proofs.
 
 \appendix
 \section{An application to fixed-degree polynomials}\label{sec:poly}
@@ -501,16 +540,17 @@ for large $n$. Now \eqref{eq:9} gives success at most
 \[
  2^{-(1-c_d/16)D}+2T^2 2^{-c_dD/32}+4T^3 2^{-3c_dD/4}=o(1).
 \]
-This proves \eqref{eq:17}. Taking $d=1$ also gives the order of the dense noiseless lower bound without the optimized constant in Raz's theorem.
+This proves \eqref{eq:17}. For $d=1$, homogeneous linear forms make up half of the affine family. A learner for the homogeneous family can use the same outputs on affine inputs, so its mean success on homogeneous inputs is at most twice the affine bound. This recovers the order of Raz's dense lower bound.
 
 \paragraph{Buffering.} A nonzero multilinear polynomial of degree $j$ has a monomial of size $j$. Fix the other variables arbitrarily. This monomial remains present, hence the restriction is nonzero at some assignment by uniqueness. Its relative weight is at least $2^{-j}$, including $j=0$. Two different degree-at-most-$d$ polynomials therefore disagree with probability at least $2^{-d}$. With $r=\lceil 2^d(D\ln 2+\ln 4)\rceil$ rows, the probability that any wrong polynomial agrees throughout is at most $2^D\exp(-r2^{-d})\le1/4$. Store the rows and make a final consistent choice using $O_d(nD)$ bits. Counting as in Section~\ref{sec:cover} gives $T\ge D+\log(2/3)$. For fixed $d\ge1$ the required number of examples with enough memory is consequently $\Theta_d(D)$.
 
 \section*{Formalization}
-The companion Lean~4 archive formalizes end-to-end all seven numbered statements of this paper---Theorem~1, Corollaries~2 and~3, Theorem~4, Proposition~5, Lemma~6, and Proposition~7---together with the fixed-positive-degree multilinear polynomial conclusions of Appendix~A, across 69 modules (346 theorems, 173 definitions). The exported environment (31,375 declarations) passes \texttt{lake build}, \texttt{leanchecker}, exported-stream replay, and Nanoda with zero errors using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Exact formal signatures and scope notes are recorded in \texttt{SCOPE.md} and \texttt{logs/statements.log} inside the archive.
+The Lean~4 archive proves Theorem~\ref{thm:main}, Corollaries~\ref{cor:memory} and~\ref{cor:small}, Theorem~\ref{thm:sq}, Proposition~\ref{prop:cover}, Lemma~\ref{lem:interval} and Proposition~\ref{prop:row}, as well as the fixed positive degree bias, memory and sample bounds in Appendix~\ref{sec:poly}. The formal proof of the bias estimate uses a different moment argument on slices. The three refinements in Section~\ref{sec:cover}, the observation about the numerical cutoff, the constant-factor estimate for weight one, the multipass results of~\cite{Multi} and the finite Python checks lie outside this formalization. The archive gives the exact statements in \texttt{logs/statements.log} and explains their scope in \texttt{SCOPE.md}.
 
 \section*{Author contributions and use of AI}
-Qian Peng and Peiwei Wu conceived the research program, formulated the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean~4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean~4 formalization, verification scripting, and manuscript drafting.
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean~4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean~4 formalization, verification scripting, and manuscript drafting.
 
+\clearpage
 \begin{thebibliography}{99}
 \bibitem{BOY}
 Paul Beame, Shayan Oveis Gharan, and Xin Yang.
@@ -550,7 +590,12 @@ In \emph{STOC}, 1067--1080, 2017.
 \bibitem{OD}
 Ryan O'Donnell.
 \linkdoi{10.1017/CBO9781139814782}{\emph{Analysis of Boolean Functions}}.
-Cambridge University Press, 2014.
+Cambridge UP, 2014.
+
+\bibitem{Multi}
+Qian Peng and Peiwei Wu.
+\linkdoi{10.5281/zenodo.25690751}{Linear pass dependence in memory-sample tradeoffs for multipass sparse parity}.
+Preprint, 2026.
 
 \bibitem{PW}
 Eric Price and David P. Woodruff.
@@ -560,11 +605,11 @@ In \emph{SODA}, 652--663, 2013.
 \bibitem{Raz}
 Ran Raz.
 \linkdoi{10.1145/3186563}{Fast learning requires good memory: A time-space lower bound for parity learning}.
-\emph{Journal of the ACM}, 66(1), Article 3, 1--18, 2018.
+\emph{Journal of the ACM}, 66(1), Article 3, 1--18, 2019. Published online in 2018.
 
 \bibitem{VV}
 Gregory Valiant and Paul Valiant.
 \href{https://www.cs.purdue.edu/homes/pvaliant/SIBA_security.pdf}{Secure-in-between-accesses database security}.
-Author manuscript, Corollary 1, p.~5.
+Author manuscript, 2016, Corollary~1, p.~5.
 \end{thebibliography}
 \end{document}

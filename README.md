@@ -1,4 +1,4 @@
-Archive: https://doi.org/10.5281/zenodo.25679758 (Concept DOI: https://doi.org/10.5281/zenodo.25679757)
+[Published manuscript and proof archive](https://doi.org/10.5281/zenodo.25746794)
 
 # Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity
 
@@ -25,6 +25,8 @@ $$
 
 At $A=N$ the complexity is $\Theta(\log\log N)$ as $N$ grows. Zero tolerance allows a single query. At tolerance at least $1/2$, two targets can give identical answers indefinitely.
 
+The unnumbered refinements in Section 2 give $T\le C\min\{\ell+N/M,\ell(Cn\ell/M)^k\}$ under the hypotheses of Proposition 5. For fixed $k\ge2$ and linear memory, coordinate filtering gives $O((\log n)^k)$ samples. At weight one, overlapping batches give the upper half of $\Theta(\log n+n/M)$, in agreement with the single-pass case of the [separate multipass paper](https://doi.org/10.5281/zenodo.25690751).
+
 Section 1.3 compares the results with previous bounds. Section 5 includes the deduction from the Brown–Bun–Smith one-bit theorem and hypercontractivity. Appendix A gives an alternative proof of the known fixed-degree polynomial bound.
 
 ## Reproduction
@@ -40,14 +42,16 @@ The source contains the bibliography. Tectonic may need its standard package bun
 
 | Part of the argument | What the program checks |
 | --- | --- |
-| Counting and covers | A count-based enumeration of all $2^{24}$ two-step width-two tables for $n=2,k=1$ gives optimum $7/8$. There are 110 small covering parameter triples and additional checks of collision and buffer bounds. |
-| Interval tests and deletion | Seven programs, including small cases outside the main weight range, exercise the finite lemmas. Suffix enumeration constructs the lists. Direct paths check first failures and 942 positive row updates. The tests also compare merged moments, saved records, projection errors and deletion charges. |
+| Counting and covers | A count-based enumeration of all $2^{24}$ two-step width-two tables for $n=2,k=1$ gives optimum $7/8$. There are 110 small covering parameter triples including the assignment to unions of coordinate groups, plus separate tests of two overlapping windows and small coordinate filters and additional checks of collision and buffer bounds. |
+| Interval tests and deletion | Seven small programs check first failures and posterior updates. Two more test positive surviving mass after deletion, including a merge across two steps. The tests compare merged moments, saved records, projection errors and deletion charges against finite bounds. |
 | One-row and scale estimates | All nonempty row cells for $n=2,3$ at four moment orders, rational potential identities, and selected large-parameter inequalities including the upper memory endpoint. |
-| Statistical queries | Signed sums, clipping, ties toward zero on both sides, common-answer attrition, 195,840 Walsh query and candidate-set comparisons, and examples at the tolerance boundaries. |
+| Statistical queries | Signed sums, clipping, ties toward zero on both sides, common-answer attrition, 195,840 Walsh query and candidate-set comparisons, a binomial calculation with nonzero clipping loss on 1,024 coordinate signs, and examples at the tolerance boundaries. |
 | Fixed-degree polynomials | Truth tables, weights and derivatives for 35,276 polynomials, along with selected slice and tuple identities. |
 
 The script uses integer and rational arithmetic for the probability checks. It uses floating-point logarithms to select small cover lengths and then checks the resulting inequalities with integers. The proofs of the uniform bounds, limiting estimates and existence of good signings are analytic. The script does not optimize arbitrary adaptive query trees or certify general branching programs.
 
-## Lean 4 Formalization (v1.0.1)
+## Lean 4 formalization
 
-Release `v1.0.1` adds the verified end-to-end Lean 4 companion archive `sparse-parity-lean4-v101.tar.gz` (69 modules, 346 theorems, 173 definitions, 31,375 declarations verified in Nanoda with zero errors and standard axioms only), covering all seven numbered statements and the fixed-positive-degree multilinear polynomial conclusions of Appendix A. See `SCOPE.md` and `logs/statements.log` inside the archive for exact theorem signatures; verify bundle checksums offline with `sha256sum -c SHA256SUMS` and `python3 -I -B audit.py`.
+The proof archive `sparse-parity-lean4-v102.tar.gz` covers the seven numbered results and the bounds for fixed positive degree in Appendix A. The formal proof of the bias estimate uses slices. The unnumbered improvements in Sections 2 and 6, the constant-factor weight-one estimate, the multipass extension and the Python checks are separate. See the statement map and printed signatures inside the archive.
+
+The DOI above identifies the published text. This copy clarifies the weight-one case, sharpens the sample bounds and includes further finite checks. Its fingerprints are in `manuscript.sha256` inside the archive. The proofs and exported proof stream are unchanged. The included proof-checking logs refer to that original export.
