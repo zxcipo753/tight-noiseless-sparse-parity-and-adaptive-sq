@@ -1,0 +1,340 @@
+version: v0.4
+project:
+  name: Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity
+  authors:
+    - name: Qian Peng
+      orcid: "0009-0009-2486-2485"
+    - name: Peiwei Wu
+  corresponding_author: "Qian Peng <qianpeng@student.unimelb.edu.au>"
+  responsible_maintainers: [Qian Peng]
+  license: MIT
+  description: >-
+    A one-pass learner must recover a k-subset from independent uniform binary
+    vectors and exact parity labels. Write N = binom(n,k) and ℓ = log₂ N. For
+    n ≥ 2^2048, 1 ≤ k ≤ ⌊n/2⌋ and ⌈ℓ⌉ ≤ M ≤ nℓ/2^28 bits, the logarithm of
+    the minimum sample count at success probability at least 2/3 has order
+    log₂ ℓ + min(ℓ, k log₂(nℓ/M)). This holds for a uniform support and for
+    success on every support. At k = Θ(log n), Θ(nk) bits require
+    n^{Θ(log log n)} samples at the optimum. Polynomial sample complexity
+    requires and permits order n log² n bits at this sparsity. The development
+    also gives two small-sparsity exponents, a deterministic covering
+    construction, an interval bound and a one-row estimate.
+    For N ≥ 2 known orthonormal signs on a known finite law, the minimum
+    worst-case number of adaptive statistical queries for success at least
+    2/3 per target against every legal oracle is determined up to absolute
+    factors for 0 < τ < 1/2. With A = 1/τ², the scale is
+    1 + N/A + log₂(1 + log₂(min(A,N))/(1 + max(0,log₂(A/N)))).
+    The deterministic upper strategy succeeds with certainty.
+    At τ = 1/√N the order is Θ(log log N) as N grows (N > 4).
+    At τ = 0 one query is necessary and sufficient. At τ ≥ 1/2 no finite
+    depth works. For fixed positive degree over GF(2), Appendix A bounds
+    the fraction with absolute bias above 2^(−n/256), proves a space or sample
+    lower bound and gives matching sample order with enough buffer space.
+    Lean proves the seven numbered results with some different proof choices.
+    For k ≥ 2 its lower bound uses h = max(1, floor(k/32)), m = ceil(128M/ℓ),
+    p = m+1 in place of h = max(1, floor(k/16)), p = ceil(4+128M/ℓ).
+    Explicit casts such as ((2 : Nat) : Real) preserve real arithmetic.
+    Display (16), the alternative single-bit-stream argument, optional
+    truncation of replies, the three upper-bound refinements in §2, the
+    fixed-c cutoff remark in §6 and the weight-one (k = 1) linear-memory
+    bound in §8 are outside the selection.
+
+classification:
+  arxiv: [cs.LG, cs.CC, stat.ML]
+  msc2020: [68Q32, 68Q17]
+
+sources:
+  - type: paper
+    id: "doi:10.5281/zenodo.25746794"
+    title: Tight time-space tradeoffs for noiseless sparse parity and adaptive statistical query complexity
+    authors: [Qian Peng, Peiwei Wu]
+    location: "Zenodo v1.0.2, 27 December 2026, main.tex §§1–8 and Appendix A"
+    relationship: formalizes
+    author_endorsement: participated
+    license_note: "Authors Qian Peng and Peiwei Wu explicitly release this Lean 4 repository under MIT; CC BY 4.0 covers the Zenodo deposit."
+    note: >-
+      Theorems 1 and 4, Corollaries 2 and 3, Proposition 5, Lemma 6,
+      Proposition 7, §7 including the tolerance endpoints, and Appendix A
+      (17), (18), counting and buffering. For Theorem 1 Lean makes the paper's
+      size threshold explicit as n ≥ 2^2048. The lower-bound parameters and covering block
+      size differ as detailed in scope. Lean bypasses (16) and uses slices
+      for bias. The §5 single-bit-stream alternative, optional truncation
+      of replies, §2's three upper-bound refinements, §6's fixed c < 1/12768
+      cutoff remark, and §8's weight-one T_* = Θ(log n + n/M) bound using
+      the multipass companion lie outside the formalization. Section 8 leaves
+      sharp behavior at linear memory for fixed k ≥ 2 open.
+      The concept DOI is 10.5281/zenodo.25679757.
+      The authors participated and reviewed the formalization scope.
+  - type: paper
+    id: "doi:10.5281/zenodo.25690751"
+    title: Linear pass dependence in memory-sample tradeoffs for multipass sparse parity
+    authors: [Qian Peng, Peiwei Wu]
+    location: "Zenodo preprint, 2026, Theorem 2, part 2, cited in v1.0.2 §2 and §8"
+    relationship: background
+    author_endorsement: participated
+    note: >-
+      Provides overlapping-batch ideas adapted in §2 and cited in §8 for
+      the k = 1 weight-one bound in v1.0.2. Outside this formalization.
+  - type: paper
+    id: "doi:10.1145/3055399.3055430"
+    title: Time-space hardness of learning sparse parities
+    authors: [Gillat Kol, Ran Raz, Avishay Tal]
+    location: "STOC 2017, 1067–1080. ECCC TR16-113, §3 and Theorem 3"
+    relationship: adapts
+    note: >-
+      Section 2 of Peng and Wu replaces repeated random guesses of a coordinate
+      subset by a fixed finite cover, budgets the restricted rows and supplies
+      a width-N sequential fallback. This gives Proposition 5 and the upper
+      bounds in Corollary 3. Theorem 3 of Kol, Raz and Tal supplies a
+      lower-bound comparison only.
+  - type: book
+    id: "doi:10.1017/CBO9781139814782"
+    title: Analysis of Boolean Functions
+    authors: ["Ryan O'Donnell"]
+    location: "Cambridge University Press, 2014, Chapter 9. See also arXiv:2105.10386, §9.5, Theorem 9.21"
+    relationship: adapts
+    note: >-
+      The book gives the degree-k norm inequality for all real q ≥ 2.
+      Lean specializes to q = 2r for positive integers r, writes the bound
+      using Walsh coefficient energy and proves it by coordinate flips and
+      a two-point estimate. The homogeneous version feeds the transition-cell
+      bound in Proposition 7. The library also proves bounded_degree.
+      Neither the full real-q theorem nor these helpers are comparison targets.
+  - type: paper
+    id: "doi:10.1145/195058.195147"
+    title: Weakly learning DNF and characterizing statistical query learning using Fourier analysis
+    authors: [Avrim Blum, Merrick Furst, Jeffrey Jackson, Michael Kearns, Yishay Mansour, Steven Rudich]
+    location: "STOC 1994, 253–262, Theorem 12 and its proof"
+    relationship: adapts
+    note: >-
+      The SQ dimension lower bound concerns weak learning of nearly
+      uncorrelated functions. Peng and Wu adapt the common-answer argument
+      to exact identification of orthogonal signs with bounded queries and
+      adversarial real replies. A second path in the rounded tree accounts
+      for the additional depth. The DNF results are outside scope.
+  - type: paper
+    id: "doi:10.1145/3188745.3188962"
+    title: Extractor-based time-space lower bounds for learning
+    authors: [Sumegha Garg, Ran Raz, Avishay Tal]
+    location: "STOC 2018, 990–1002, full text arXiv:1708.02639, Corollaries 4 and 7"
+    relationship: independently-proves
+    note: >-
+      Appendix A proves the fixed-positive-degree binary consequence of
+      Corollary 7 at success 2/3 via interval deletion. The earlier Ω(nD/j)
+      bits or 2^{Ω(n/j)} samples bound allows degree j up to 0.99n.
+      Corollary 4 supplies both sparse-parity comparisons in §1.3.
+  - type: paper
+    id: "https://proceedings.mlr.press/v75/beame18a.html"
+    title: Time-space tradeoffs for learning finite functions from random evaluations, with applications to polynomials
+    authors: [Paul Beame, Shayan Oveis Gharan, Xin Yang]
+    location: "COLT 2018, PMLR 75, 843–856, Theorem 6(b)"
+    relationship: independently-proves
+    note: >-
+      Theorem 6(b) allows j ≤ (1−ζ)n and success as small as 2^{−εn/j}
+      for some ε, ζ > 0. Lean independently proves its fixed-degree
+      binary space or sample consequence at success 2/3. The general
+      finite-field and growing-degree results are outside scope.
+  - type: paper
+    id: "doi:10.1007/s00037-011-0020-6"
+    title: Random low-degree polynomials are hard to approximate
+    authors: [Ido Ben-Eliezer, Rani Hod, Shachar Lovett]
+    location: "Computational Complexity 21, 63–81 (2012). Bias estimate as cited in Garg, Raz and Tal, arXiv:1708.02639, Lemma 5.13"
+    relationship: independently-proves
+    note: >-
+      Additional comparison for (18). The pre-audit verified the bias
+      estimate as quoted by Garg, Raz and Tal, who cite Lemma 2 of this
+      paper. The original lemma could not be checked directly. The shared conclusion
+      for each fixed positive degree is an exponentially small exceptional
+      fraction in D at an exponentially small threshold in n. Lean proves
+      that conclusion by slices and shattering with its own explicit constants.
+      No use of the published estimate as a premise is assumed.
+  - type: paper
+    id: "doi:10.1109/FOCS57990.2023.00070"
+    title: Tight Time-Space Lower Bounds for Constant-Pass Learning
+    authors: [Xin Lyu, Avishay Tal, Hongxun Wu, Junzhao Yang]
+    location: "FOCS 2023, 1195–1202. Full text arXiv:2310.08070, §§3.3–3.4"
+    relationship: background
+    note: >-
+      Additional model comparison. The paper lists sparse-parity extractor
+      parameters and allows repeated passes over the same sample sequence.
+      The selected streaming tradeoff uses a single pass over fresh rows.
+  - type: paper
+    id: "https://proceedings.mlr.press/v178/brown22a.html"
+    title: Strong memory lower bounds for learning natural models
+    authors: [Gavin Brown, Mark Bun, Adam Smith]
+    location: "COLT 2022, PMLR 178, 4989–5029, Definition 3 and Theorem 4"
+    relationship: background
+    note: >-
+      The alternative single-bit-stream reduction in Peng and Wu §5 combines
+      Theorem 4 with Boolean hypercontractivity to recover the small-memory
+      exponent. Lean proves Proposition 7 directly using a cell estimate and
+      a convex potential.
+  - type: paper
+    id: "https://www.cs.purdue.edu/homes/pvaliant/SIBA_security.pdf"
+    title: Secure-in-between-accesses database security
+    authors: [Gregory Valiant, Paul Valiant]
+    location: "Author manuscript, Corollary 1, p. 5"
+    relationship: background
+    note: "Prior adaptive compression estimate compared in §1.3. No dependence of the one-row proof."
+  - type: paper
+    id: "doi:10.1145/3186563"
+    title: "Fast learning requires good memory: A time-space lower bound for parity learning"
+    authors: [Ran Raz]
+    location: "Journal of the ACM 66(1), Article 3, 2019 (published online 2018)"
+    relationship: background
+    note: "Unrestricted parity benchmark in §1.3 and Appendix A. No claim to the optimized constant."
+  - type: paper
+    id: "https://proceedings.mlr.press/v65/feldman17c.html"
+    title: A general characterization of the statistical query complexity
+    authors: [Vitaly Feldman]
+    location: "COLT 2017, PMLR 65, 785–830"
+    relationship: background
+    note: "General SQ characterization cited in §1.3. The comparison here concerns finite orthonormal signs."
+  - type: paper
+    id: "doi:10.1109/FOCS.2011.83"
+    title: On the power of adaptivity in sparse recovery
+    authors: [Piotr Indyk, Eric Price, David P. Woodruff]
+    location: "FOCS 2011, 285–294"
+    relationship: background
+    note: "Adaptive linear measurement upper bound compared in §1.3. Its error model differs from SQ tolerance."
+  - type: paper
+    id: "doi:10.1137/1.9781611973105.47"
+    title: Lower bounds for adaptive sparse recovery
+    authors: [Eric Price, David P. Woodruff]
+    location: "SODA 2013, 652–663"
+    relationship: background
+    note: "The sparse recovery lower bound is a comparison in §1.3. The SQ proof uses its own oracle."
+
+related_formalizations:
+  - id: "doi:10.5281/zenodo.25746794"
+    relationship: builds-on
+    note: >-
+      The authors' sparse-parity-lean4-v102.tar.gz supplies the proof
+      development (all 69 SparseParity modules match v1.0.1 in doi:10.5281/zenodo.25693466,
+      with only archival trace files cleaned in v1.0.2). Of 69 library modules,
+      50 are byte-identical, including the umbrella. The other 19 have
+      Comparator-related edits. The Challenge excludes the four companion
+      driver files Audit.lean, Binders.lean, Definitions.lean and Statements.lean.
+      In SparseParity/, Polynomial.lean and PolyInterval.lean use explicit
+      Nat-to-Real casts in polyBias and polySuccess. PolyTuple.lean does so
+      for polyFair. BiasMoment.lean and PolyCounting.lean adjust cast
+      simplification and PolyCounting.lean also aligns success thresholds.
+      Randomness.lean adds a product import, spells out the finite program
+      instance and adjusts casts and proof steps under local bindings.
+      Asymptotics, Complexity, Deterministic, Logarithmic, Optimum,
+      Parameters, PolyTradeoff, PolynomialBias, Scale, StatementsExact,
+      Threshold, TradeLower and Tradeoff also adjust real numerals or their
+      proofs. The Challenge restates the definitions and types independently.
+      The Solution re-exports the packaged library.
+  - id: "https://github.com/leanprover-community/mathlib4/tree/56a005855ea17e0b0958f73ec801ae140b0a1679"
+    relationship: builds-on
+    note: >-
+      Mathlib supplies finite sums, real analysis, probability measures and
+      the finite shatterer inequality card_le_card_shatterer used for bias.
+
+scope:
+  manuscript_sha256: "501a9c3d3e5a0e7050cf56f9e6ec516f39a16e3e2bde650164582a74aa97821d"
+  companion_sha256: "ace6ba9a771be18feb70b84442d7ff411a67545068a3b6d5fa06781777625cf7"
+  selection: >-
+    The README gives all 15 SparseParity theorems in comparator.json order.
+    Every Challenge definition has a body. Types for alphabets and probability
+    spaces are in Type. Explicit casts such as ((2 : Nat) : Real) preserve the
+    real divisions, real powers and probability normalizations.
+  streaming: >-
+    One pass over fresh uniform binary rows with exact labels. Length counts
+    rows. All layers including output share a finite state alphabet of size
+    at most 2^M. Coins independently select a program of fixed shape before
+    the stream. The feasible predicate uses a finite law. Measurable selection
+    fibers give such a law. Success is at least 2/3 on average over a uniform
+    support or separately on every support. For N = binom(n,k), ℓ = log₂ N,
+    n ≥ 2^2048, 1 ≤ k ≤ floor(n/2) and ceil(ℓ) ≤ M ≤ nℓ/2^28, the minimum is
+    attained and at least 8. Its natural log is between S/2050 and 10S for
+    S = ln ℓ + min(ln N, k ln(nℓ/M)). The corollaries include uniform
+    asymptotic bounds and both integer budgets of Corollary 3. The latter
+    states log errors only. Feasibility and positivity follow inside the proof.
+  proof_parameters: >-
+    For k ≥ 2 Lean uses h = max(1, floor(k/32)), m = ceil(128M/ℓ), p = m+1.
+    Section 6 uses h = max(1, floor(k/16)), p = ceil(4+128M/ℓ).
+    Both use H = N^(1/32). Proposition 5 takes 1 ≤ k ≤ n, ℓ ≥ 4 and
+    ℓ ≤ M ≤ nℓ, with constant 256. The covering branch uses floor(M/(32ℓ))
+    under M ≥ 32kℓ in place of §2's min(n, floor((M−1)/r)−1) under M ≥ 12kℓ.
+    The sequential test fits width N. Lemma 6 uses summed masses, p = m+1
+    and B(t) = Nρₜ, and allows p = 1, G ≥ 0 and general normalized densities.
+    It assumes both tuple inequalities and the budget for every record
+    selector. Proposition 7 uses uniform supports, k ≤ n and each positive
+    integral moment parameter. Its program selection has measurable fibers.
+  queries: >-
+    N ≥ 2 orthonormal signs on a known finite law, possibly with zero masses.
+    Bounded queries on both label sections receive arbitrary real replies in
+    a closed tolerance interval. For every target and legal history-dependent
+    rule the success event is measurable with probability at least 2/3.
+    Theorem 4 covers 0 < τ ≤ 1/4. Section 7 extends the rate to τ < 1/2.
+    For the scale in (2) the attained randomized minimum is at least one
+    eighth of the scale. A certain deterministic strategy uses at most 2^43
+    times the scale. Exact answers require one query. At τ ≥ 1/2 each finite
+    budget is infeasible, including τ = 1/√N for N = 2, 3, 4.
+  appendix: >-
+    Coefficients including the constant are independently uniform over GF(2).
+    For each fixed j = d+1, D = sum_{i=0}^j binom(n,i) and F = (d+2)·256^(d+1)·d^d,
+    eventually the fraction with absolute bias above 2^(−n/256) is at most
+    2^(−D/F). At average success ≥ 2/3 and width ≤ 2^M, measurable-fiber
+    random programs eventually require D ≤ T and either nD < 65536·256·F·M
+    or 2^(n/65536) < T. The exact ceiling buffer works for every n,j ≥ 0.
+    A separate linear sample bound takes positive n,j. Both buffers have
+    success at least 3/4 on each polynomial.
+  permitted_axioms: [propext, Quot.sound, Classical.choice]
+
+known_gaps:
+  - >-
+    Lean bounds interval terms directly with the different h and p above.
+    There is no separate proof of the exact intermediate display (16)
+    (TeX label eq:15) or of the alternative single-bit-stream argument in §5.
+  - >-
+    Optional truncation of real oracle replies to [−1,1] is outside scope.
+    Lean clips query functions. Its rounding witness may break ties differently,
+    its large-list pair count differs and its grid uses zero-based indices.
+    At zero tolerance it uses weights i/N² for 0 ≤ i < N in place of 2^(−i)
+    for 1 ≤ i ≤ N.
+  - >-
+    The three upper-bound refinements in §2 (smaller cover, overlapping batches
+    and filtering at linear memory), the fixed c < 1/12768 cutoff remark in §6,
+    the weight-one T_* = Θ(log n + n/M) bound in §8 and the multipass results
+    of Peng and Wu lie outside this Lean selection. Theorem 1 covers k = 1
+    within its stated range. The sharp logarithmic power at linear memory for
+    fixed k ≥ 2, the transition near full buffering and repeated passes remain
+    outside this selection.
+  - >-
+    The fixed-degree bias proof uses shattering and slices in place of the
+    derivative argument. No growing-degree lower bound is claimed.
+    The companion's finite Python checks are separate from the proofs.
+  - "Novelty and priority have not been established."
+
+automation:
+  methods:
+    - method: manual
+      tool_setup: >-
+        Qian Peng and Peiwei Wu formulated the research program, framework
+        and proof strategy and reviewed and revised the manuscript and
+        formalization scope.
+    - method: agent
+      tool_setup: >-
+        The authors credit Antigravity and Codex jointly with proof exploration,
+        Lean development, verification scripting and manuscript drafting.
+        Codex also prepared the comparison package and performed a static
+        editorial pre-audit.
+    - method: other
+      tool_setup: >-
+        The released companion records strict compilation and kernel replays
+        for the original library. A separate Colab log records a comparison
+        of the packaged declarations.
+
+review:
+  status: agent-reviewed
+  reviewers: [Codex]
+  notes: >-
+    Codex compared all 15 statements and their definitions against the manuscript,
+    companion, packaged sources and supplied log, and reviewed the metadata and
+    literature. This pre-audit was static. The separate Colab log reports six
+    kernel acceptances and exit code zero, with the sandbox disabled and a
+    Mathlib URL warning. It contains no commit hash. No independent human
+    peer review, protected Palomar verification or registration is claimed.

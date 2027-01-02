@@ -1,0 +1,26 @@
+{
+  "challenge_module": "SparseParityChallenge",
+  "solution_module": "SparseParitySolution",
+  "theorem_names": [
+    "SparseParity.one_pass_tradeoff",
+    "SparseParity.log_sparsity",
+    "SparseParity.log_memory",
+    "SparseParity.polynomial_memory",
+    "SparseParity.full_buffer",
+    "SparseParity.small_sparsities",
+    "SparseParity.minimum_queries",
+    "SparseParity.query_endpoints",
+    "SparseParity.deterministic_cover",
+    "SparseParity.interval_lemma",
+    "SparseParity.randomized_one_row",
+    "SparseParity.polynomial_bias",
+    "SparseParity.random_polynomial_tradeoff",
+    "SparseParity.appendix_rows",
+    "SparseParity.polynomial_linear"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
